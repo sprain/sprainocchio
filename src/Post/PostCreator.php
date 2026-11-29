@@ -215,7 +215,29 @@ class PostCreator
     {
         $contentParts = $this->splitContent();
 
-        return $this->addImageSizes($this->addFigures($this->mdParser->text(end($contentParts))));
+        return $this->addLazyLoading($this->addImageSizes($this->addFigures($this->mdParser->text(end($contentParts)))));
+    }
+
+    // Every image after the first loads only when the reader scrolls near it. The first one stays eager, since it is
+    // often visible right away. Images with their own loading attribute stay as written
+    protected function addLazyLoading(string $html) : string
+    {
+        $count = 0;
+
+        return preg_replace_callback(
+            '~<img\b[^>]*>~i',
+            function (array $match) use (&$count) : string {
+                $tag = $match[0];
+                if (1 === ++$count || preg_match('~\sloading\s*=~i', $tag)) {
+                    return $tag;
+                }
+
+                $attributes = ' loading="lazy"' . (preg_match('~\sdecoding\s*=~i', $tag) ? '' : ' decoding="async"');
+
+                return preg_replace('~\s*/?>$~', $attributes . '$0', $tag, 1);
+            },
+            $html
+        );
     }
 
     // Images from the static folder get width and height, so browsers reserve their space and the text doesn't jump

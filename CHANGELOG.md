@@ -4,6 +4,11 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.10.1 – 2026-11-29
+
+### Added
+- Lazy loading for images ([#38](https://github.com/sprain/sprainocchio/issues/38)). Every image after the first in a post or page gets `loading="lazy"` and `decoding="async"`, so photo posts no longer load all photos at once. The first image stays eager, as it is often visible right away. Images with their own `loading` attribute are left as written, and an existing `decoding` attribute is kept.
+
 ## 0.10.0 – 2026-11-28
 
 ### Added

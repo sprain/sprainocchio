@@ -244,7 +244,7 @@ class PostCreatorTest extends TestCase
             $post->getContent()
         );
         $this->assertStringContainsString(
-            '<figure><a href="https://example.com"><img src="button.png" alt="A button" /></a><figcaption>Linked</figcaption></figure>',
+            '<figure><a href="https://example.com"><img src="button.png" alt="A button" loading="lazy" decoding="async" /></a><figcaption>Linked</figcaption></figure>',
             $post->getContent()
         );
         $this->assertSame('house.jpg', $post->getImage());
@@ -305,12 +305,12 @@ class PostCreatorTest extends TestCase
         }
 
         $this->assertStringContainsString('<img src="https://example.com/blog/media/photo.png" alt="Absolute" width="30" height="20" />', $html);
-        $this->assertStringContainsString('alt="Root" width="30" height="20"', $html);
-        $this->assertStringContainsString('<figure><img src="media/photo.png" alt="Relative" width="30" height="20" /><figcaption>Caption</figcaption></figure>', $html);
-        $this->assertStringContainsString('<img src="https://elsewhere.com/media/photo.png" alt="External" />', $html);
-        $this->assertStringContainsString('alt="Missing" />', $html);
-        $this->assertStringContainsString('alt="Outside" />', $html);
-        $this->assertStringContainsString('alt="Sized" width="15" height="10">', $html);
+        $this->assertStringContainsString('alt="Root" width="30" height="20" loading="lazy" decoding="async" />', $html);
+        $this->assertStringContainsString('<figure><img src="media/photo.png" alt="Relative" width="30" height="20" loading="lazy" decoding="async" /><figcaption>Caption</figcaption></figure>', $html);
+        $this->assertStringContainsString('<img src="https://elsewhere.com/media/photo.png" alt="External" loading="lazy" decoding="async" />', $html);
+        $this->assertStringContainsString('alt="Missing" loading="lazy" decoding="async" />', $html);
+        $this->assertStringContainsString('alt="Outside" loading="lazy" decoding="async" />', $html);
+        $this->assertStringContainsString('alt="Sized" width="15" height="10" loading="lazy" decoding="async">', $html);
     }
 
     public function testLeavesImagesAloneWithoutStaticPath() : void
@@ -318,6 +318,26 @@ class PostCreatorTest extends TestCase
         $post = $this->createPost("date: 2026-11-28\n+++\n![Photo](media/photo.png)");
 
         $this->assertStringContainsString('<img src="media/photo.png" alt="Photo" />', $post->getContent());
+    }
+
+    public function testLazyLoadsImagesAfterTheFirst() : void
+    {
+        $html = $this->createPost(<<<MD
+            date: 2026-11-29
+            +++
+            ![First](a.jpg)
+
+            ![Second](b.jpg)
+
+            <img src="c.jpg" alt="Eager" loading="eager">
+
+            <img src="d.jpg" alt="Sync" decoding="sync">
+            MD)->getContent();
+
+        $this->assertStringContainsString('<img src="a.jpg" alt="First" />', $html);
+        $this->assertStringContainsString('<img src="b.jpg" alt="Second" loading="lazy" decoding="async" />', $html);
+        $this->assertStringContainsString('<img src="c.jpg" alt="Eager" loading="eager">', $html);
+        $this->assertStringContainsString('<img src="d.jpg" alt="Sync" decoding="sync" loading="lazy">', $html);
     }
 
     protected function createPost(string $content) : \Sprainocchio\Post\Post
