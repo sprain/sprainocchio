@@ -26,7 +26,10 @@ class BlogBuilder
     ) {
     }
 
-    public function buildBlog() : void
+    /**
+     * @return Post[] the built posts, newest first
+     */
+    public function buildBlog() : array
     {
         $posts = $this->getPosts();
 
@@ -35,6 +38,8 @@ class BlogBuilder
         $this->buildTagArchives($posts);
         $this->buildStartpage($posts);
         $this->feedSaver?->save($posts);
+
+        return $posts;
     }
 
     protected function buildPosts(array $posts) : void

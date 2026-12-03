@@ -63,6 +63,7 @@ class BuildTest extends TestCase
             'old/page.html',
             'ueber.html',
             'feed.xml',
+            'sitemap.xml',
         ] as $file) {
             $this->assertFileExists($this->project . '/public/' . $file);
         }
@@ -95,6 +96,14 @@ class BuildTest extends TestCase
             'href="https://example.com/blog/feed.xml"',
             file_get_contents($this->project . '/public/index.html')
         );
+
+        $sitemap = file_get_contents($this->project . '/public/sitemap.xml');
+        $this->assertStringContainsString('<loc>https://example.com/blog/</loc>', $sitemap);
+        $this->assertStringContainsString('<loc>https://example.com/blog/201906/faire-preise.html</loc>', $sitemap);
+        $this->assertStringContainsString('<lastmod>2019-06-17</lastmod>', $sitemap);
+        $this->assertStringContainsString('<loc>https://example.com/blog/tags/ueber-uns/</loc>', $sitemap);
+        $this->assertStringContainsString('<loc>https://example.com/blog/ueber.html</loc>', $sitemap);
+        $this->assertStringNotContainsString('old/page.html', $sitemap, 'Redirects are not in the sitemap');
 
         $this->assertStringContainsString(
             'href="https://example.com/blog/tags/ueber-uns/"',

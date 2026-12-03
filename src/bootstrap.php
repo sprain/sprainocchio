@@ -18,6 +18,7 @@ use Sprainocchio\Feed\FeedSaver;
 use Sprainocchio\Page\PageBuilder;
 use Sprainocchio\Redirect\RedirectSaver;
 use Sprainocchio\ShareImage\ShareImageRenderer;
+use Sprainocchio\Sitemap\SitemapSaver;
 use Sprainocchio\Post\PostFinder;
 use Sprainocchio\Post\PostCreator;
 use Sprainocchio\Post\PostSaver;
@@ -157,6 +158,18 @@ $container['feedSaver'] = function($c) {
         $c['blogConfig']['baseUrl'],
         $c['blogConfig']['title'],
         $c['blogConfig']['author']
+    );
+};
+
+// A sitemap needs absolute URLs, so only when baseUrl is a web address
+$container['sitemapSaver'] = function($c) {
+    if (!preg_match('~^https?://~i', $c['blogConfig']['baseUrl'])) {
+        return null;
+    }
+
+    return new SitemapSaver(
+        $c['blogConfig']['publicPath'],
+        $c['blogConfig']['baseUrl']
     );
 };
 

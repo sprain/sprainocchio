@@ -4,6 +4,14 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.11.0 – 2026-12-03
+
+### Added
+- A sitemap for search engines ([#8](https://github.com/sprain/sprainocchio/issues/8)). Every build ends by writing `public/sitemap.xml` with every HTML page in `public/`: posts with their date as `lastmod`, pages, front page, archive and tag pages, and HTML files from the theme or `static/`. Old paths under `redirects`, pages with `<meta http-equiv="refresh">` and pages with `<meta name="robots" content="noindex">` are left out; folders are listed with a trailing slash. Written only when `baseUrl` is an `http(s)://` address.
+
+### Changed
+- `BlogBuilder::buildBlog()` returns the built posts, newest first.
+
 ## 0.10.1 – 2026-11-29
 
 ### Added

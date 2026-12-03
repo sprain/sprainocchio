@@ -123,6 +123,16 @@ Posts with their own `author` keep it in the feed. Link the feed in your theme's
 <link rel="alternate" type="application/atom+xml" href="{{ baseUrl }}feed.xml">
 ```
 
+## Sitemap
+
+Every build writes `public/sitemap.xml` for search engines. It lists every HTML page in `public/`: posts (with their date as `lastmod`), pages, the front page, archive and tag pages, and HTML files from your theme or `static/`. Left out are the old paths under `redirects`, pages that redirect with `<meta http-equiv="refresh">` and pages with `<meta name="robots" content="noindex">`, such as a 404 page. Folders appear with a trailing slash (`archive/`). The sitemap needs absolute URLs, so it is written only when `baseUrl` starts with `http://` or `https://`.
+
+Tell search engines where it is, e.g. with a line in the `robots.txt` at the root of your domain:
+
+```
+Sitemap: https://example.com/blog/sitemap.xml
+```
+
 ## Development
 
 `vendor/bin/phpunit` runs the tests. GitHub Actions runs them on every push and pull request.

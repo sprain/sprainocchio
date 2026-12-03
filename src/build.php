@@ -5,6 +5,8 @@ require __DIR__ . '/bootstrap.php';
 
 $container['themeDataCopier']->copyPublicData();
 $container['themeDataCopier']->copyStaticData($container['blogConfig']['staticPath']);
-$container['blogBuilder']->buildBlog();
+$posts = $container['blogBuilder']->buildBlog();
 $container['pageBuilder']->buildPages();
 $container['redirectSaver']->save($container['blogConfig']['redirects']);
+// Last, so the sitemap sees every page of the build
+$container['sitemapSaver']?->save($posts, $container['blogConfig']['redirects']);
