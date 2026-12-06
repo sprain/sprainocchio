@@ -71,6 +71,14 @@ Every image after the first in a post gets `loading="lazy"` and `decoding="async
 
 Templates are autoescaped, but only where HTML needs it: `<`, `"` and an `&` that could start a character reference become entities, everything else (`'`, `>`, `«»`, umlauts) stays as written. Link previews then show `It's Love > Money` instead of `It&#039;s Love &gt; Money`. Quote attributes with double quotes (`content="{{ post.title }}"`), and don't add `|e`: autoescaping already covers it.
 
+## Language
+
+Set the language of your pages in `config.yml` (default `en`). Templates get it as `language`; sprainNineteen writes it into `<html lang="…">`, so screen readers pick the right voice and browsers can hyphenate and translate:
+
+```yaml
+language: de
+```
+
 ## Theme assets
 
 Load stylesheets and other files from your theme with `asset()`, so browsers fetch them again after every change instead of showing a cached old version:

@@ -1,6 +1,9 @@
 theme: sprainNineteen
 baseUrl: ~
 
+# Language of the pages, for <html lang> (e.g. de, fr, en)
+language: en
+
 # Title and default author of the Atom feed (public/feed.xml)
 title: My blog
 author: ~

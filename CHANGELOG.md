@@ -4,6 +4,14 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.11.1 – 2026-12-06
+
+### Fixed
+- sprainNineteen renders in standards mode instead of quirks mode ([#16](https://github.com/sprain/sprainocchio/issues/16)). `base.html.twig` starts with `<!DOCTYPE html>`, and `<html>` has a `lang` attribute. Images in the text and the sidebar get `vertical-align: bottom`, so standards mode adds no gap below them.
+
+### Added
+- A `language` key in `config.yml` (default `en`), available to templates as `language`.
+
 ## 0.11.0 – 2026-12-03
 
 ### Added

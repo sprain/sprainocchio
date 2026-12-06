@@ -21,6 +21,7 @@ class BuildTest extends TestCase
             theme: sprainNineteen
             baseUrl: https://example.com/blog/
             title: Testblog
+            language: de
             redirects:
               old/page.html: 201906/faire-preise.html
             YML);
@@ -78,6 +79,7 @@ class BuildTest extends TestCase
         $this->assertStringNotContainsString('by ', file_get_contents($this->project . '/public/201906/faire-preise.html'));
 
         $post = file_get_contents($this->project . '/public/201906/faire-preise.html');
+        $this->assertStringStartsWith("<!DOCTYPE html>\n<html lang=\"de\">", $post);
         $this->assertStringContainsString('<main id="content">', $post);
         $this->assertStringContainsString('<aside id="sidebar" aria-label="About Susy McFitzgerald">', $post);
 
