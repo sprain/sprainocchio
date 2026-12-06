@@ -74,6 +74,8 @@ article {
 #sidebar img {
 	border-radius: 50%;
 	width: 100%;
+	/* In standards mode, inline images sit on the baseline and leave a gap below; bottom keeps the layout as it was in quirks mode */
+	vertical-align: bottom;
 }
 #sidebar p {
 	margin-top: 0.5rem;
@@ -122,6 +124,7 @@ article {
 #content img {
 	width: 100%;
 	height: auto;
+	vertical-align: bottom;
 }
 /* An image with an italic line right below it becomes a figure with a caption; same width as an image in its own paragraph */
 #content figure {

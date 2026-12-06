@@ -47,6 +47,7 @@ $container['blogConfig'] = function($c) use ($projectRoot) {
     $blogConfig['redirects'] ??= [];
     $blogConfig['title'] ??= 'Blog';
     $blogConfig['author'] ??= null;
+    $blogConfig['language'] ??= 'en';
 
     if (!isset($blogConfig['baseUrl']) || null == $blogConfig['baseUrl']) {
         $blogConfig['baseUrl'] = $blogConfig['publicPath'];
@@ -72,6 +73,7 @@ $container['twig'] = function($c) {
     $twig->addExtension(new UrlizerExtension());
     $twig->addExtension(new AssetExtension($c['blogConfig']['publicPath'], $c['blogConfig']['baseUrl']));
     $twig->addGlobal('baseUrl', $c['blogConfig']['baseUrl']);
+    $twig->addGlobal('language', $c['blogConfig']['language']);
 
     $themeTemplateData = [];
     if (isset($c['themeConfig']['template'])) {
