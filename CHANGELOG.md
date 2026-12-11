@@ -4,6 +4,12 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.11.2 – 2026-12-11
+
+### Changed
+- sprainNineteen: calmer post lists ([#23](https://github.com/sprain/sprainocchio/issues/23)). Front page, archive and tag pages share one include, `includes/listItem.html.twig`: the date in a `<time datetime>` element, small and muted on its own line, «Quote» or «Link» as a small label next to it, and the title below as an ordinary link. Long titles no longer wrap under the date on phones.
+- sprainNineteen: links that wrap keep their padding and highlight on every line (`box-decoration-break: clone`).
+
 ## 0.11.1 – 2026-12-06
 
 ### Fixed

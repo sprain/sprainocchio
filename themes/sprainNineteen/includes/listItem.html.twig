@@ -1,0 +1,3 @@
+{# One entry in the post lists (front page, archive, tags): the date, the type for quotes and links, a line break, then the title as an ordinary link #}
+<p class="post-list-item"><time datetime="{{ post.date|date('Y-m-d') }}">{{ post.date|date('d.m.Y') }}</time>{% if post.type == 'quote' %} <span class="post-type">Quote</span>{% elseif post.type == 'link' %} <span class="post-type">Link</span>{% endif %}<br>
+<a href="{{ baseUrl }}{{ post.filename }}">{{ post.title }}</a></p>
