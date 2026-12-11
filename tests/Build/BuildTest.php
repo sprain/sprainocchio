@@ -151,7 +151,9 @@ class BuildTest extends TestCase
         $this->assertStringContainsString('example.org', $page);
         $this->assertStringContainsString('A <em>short</em> note.', $page);
 
-        $this->assertStringContainsString('Link: Worth reading', file_get_contents($this->project . '/public/archive/index.html'));
+        $archive = file_get_contents($this->project . '/public/archive/index.html');
+        $this->assertStringContainsString('<time datetime="2019-04-02">02.04.2019</time> <span class="post-type">Link</span><br>', $archive);
+        $this->assertStringContainsString('<a href="https://example.com/blog/201904/worth-reading.html">Worth reading</a>', $archive);
 
         $feed = file_get_contents($this->project . '/public/feed.xml');
         $this->assertStringContainsString('&lt;a href="https://www.example.org/read"&gt;Worth reading&lt;/a&gt; (example.org)', $feed);

@@ -146,6 +146,23 @@ article {
 	background-color: rgba(80,115,135,0.2);
 	padding: 0 0.2rem;
 }
+/* A link that wraps keeps its padding and highlight on every line instead of breaking into open boxes */
+#content a {
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+/* Post lists: the date small and muted on its own line, the title below it */
+.post-list-item time {
+	font-size: 0.875rem;
+	color: rgba(0,0,0,0.6);
+}
+.post-type {
+	margin-left: 0.25rem;
+	font-size: 0.75rem;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: rgba(0,0,0,0.6);
+}
 #content code {
 	background-color: rgba(80,115,0,0.1);
 	padding: 0 0.2rem;
