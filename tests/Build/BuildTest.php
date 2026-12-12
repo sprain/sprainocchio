@@ -159,6 +159,35 @@ class BuildTest extends TestCase
         $this->assertStringContainsString('&lt;a href="https://www.example.org/read"&gt;Worth reading&lt;/a&gt; (example.org)', $feed);
     }
 
+    public function testLinksPagesOfArchiveAndTags() : void
+    {
+        // 21 more posts: archive and tag page "Serie" get a second page (20 posts per page)
+        for ($i = 1; $i <= 21; $i++) {
+            $this->writePost("serie-$i.md", sprintf("tags: [Serie]\ndate: 2018-01-%02d\nslug: serie-%d\n+++\n# Serie %d\n\nText.", $i, $i, $i));
+        }
+
+        [$exitCode, $output] = $this->build();
+        $this->assertSame(0, $exitCode, $output);
+
+        $first = file_get_contents($this->project . '/public/archive/index.html');
+        $this->assertStringContainsString('<nav class="pagination" aria-label="Pages">', $first);
+        $this->assertStringContainsString('<span aria-current="page">1</span>', $first);
+        $this->assertStringContainsString('<a href="https://example.com/blog/archive/2.html" aria-label="Page 2">2</a>', $first);
+        $this->assertStringContainsString('<a href="https://example.com/blog/archive/2.html" rel="next">Older →</a>', $first);
+        $this->assertStringNotContainsString('rel="prev"', $first);
+
+        $second = file_get_contents($this->project . '/public/archive/2.html');
+        $this->assertStringContainsString('<a href="https://example.com/blog/archive/" rel="prev">← Newer</a>', $second);
+        $this->assertStringContainsString('<span aria-current="page">2</span>', $second);
+        $this->assertStringNotContainsString('rel="next"', $second);
+
+        $tag = file_get_contents($this->project . '/public/tags/serie/2.html');
+        $this->assertStringContainsString('<a href="https://example.com/blog/tags/serie/" rel="prev">← Newer</a>', $tag);
+
+        // Everything on one page: no page links
+        $this->assertStringNotContainsString('class="pagination"', file_get_contents($this->project . '/public/tags/business/index.html'));
+    }
+
     public function testFailsOnLinkWithoutUrl() : void
     {
         $this->writePost('nowhere.md', "type: link\ndate: 2019-06-17\ntitle: Nowhere\n+++\nWhere to?");
