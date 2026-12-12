@@ -163,6 +163,30 @@ article {
 	letter-spacing: 0.05em;
 	color: rgba(0,0,0,0.6);
 }
+/* Page links below the archive and tag lists: numbers in a row, large enough to tap; the current page without a link, in the sidebar colour */
+#content .pagination {
+	margin-top: 2.5rem;
+}
+#content .pagination p {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 0.75rem;
+	align-items: baseline;
+}
+#content .pagination a,
+#content .pagination span {
+	display: inline-block;
+	min-width: 2.75rem;
+	padding: 0.6rem 0.5rem;
+	box-sizing: border-box;
+	text-align: center;
+	line-height: 1.2;
+}
+#content .pagination span[aria-current] {
+	font-weight: 600;
+	color: rgb(255,255,255);
+	background-color: rgb(68,101,120);
+}
 #content code {
 	background-color: rgba(80,115,0,0.1);
 	padding: 0 0.2rem;

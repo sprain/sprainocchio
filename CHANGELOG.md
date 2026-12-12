@@ -4,6 +4,12 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.11.3 – 2026-12-12
+
+### Added
+- sprainNineteen: page links below the archive and tag pages ([#24](https://github.com/sprain/sprainocchio/issues/24)). The engine wrote `2.html`, `3.html` … but nothing linked to them, so older posts were out of reach. `includes/pagination.html.twig` adds «← Newer», the page numbers and «Older →» in a `<nav aria-label="Pages">`, with `aria-current` on the current page, `rel="prev"`/`"next"` and absolute URLs (the theme sets `<base href>`). Nothing is shown when everything fits on one page.
+- README: what archive and tag templates get.
+
 ## 0.11.2 – 2026-12-11
 
 ### Changed

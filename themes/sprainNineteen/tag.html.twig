@@ -5,4 +5,5 @@
     {% for post in archive.postsOfPage(page) %}
         {% include 'includes/listItem.html.twig' with {"post": post} %}
     {% endfor %}
+    {% include 'includes/pagination.html.twig' %}
 {% endblock %}

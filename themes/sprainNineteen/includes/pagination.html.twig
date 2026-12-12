@@ -1,0 +1,14 @@
+{# Page links below the post lists of the archive and the tag pages; nothing if everything fits on one page. Page 1 is the folder itself, the others are 2.html, 3.html … Absolute URLs, because the theme sets <base href> #}
+{% set pages = archive.numberOfPages %}
+{% if pages > 1 %}
+    {% set dir = baseUrl ~ archive.dirName|trim('/', 'right') ~ '/' %}
+    <nav class="pagination" aria-label="Pages">
+        <p>
+            {% if page > 1 %}<a href="{{ dir }}{% if page > 2 %}{{ page - 1 }}.html{% endif %}" rel="prev">← Newer</a>{% endif %}
+            {% for p in 1..pages %}
+                {% if p == page %}<span aria-current="page">{{ p }}</span>{% else %}<a href="{{ dir }}{% if p > 1 %}{{ p }}.html{% endif %}" aria-label="Page {{ p }}">{{ p }}</a>{% endif %}
+            {% endfor %}
+            {% if page < pages %}<a href="{{ dir }}{{ page + 1 }}.html" rel="next">Older →</a>{% endif %}
+        </p>
+    </nav>
+{% endif %}
