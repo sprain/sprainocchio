@@ -6,44 +6,33 @@ use Twig\Environment;
 
 class PostSaver
 {
-    protected Post $post;
-
     public function __construct(
         protected Environment $twig,
         protected string $targetDir
     ) {
     }
 
-    public function setPost(Post $post) : self
+    /**
+     * @param Post|null $previous the next older post, null for the oldest one
+     * @param Post|null $next the next newer post, null for the newest one
+     */
+    public function save(Post $post, ?Post $previous = null, ?Post $next = null) : string
     {
-        $this->post = $post;
+        $targetFile = $this->targetDir
+            . DIRECTORY_SEPARATOR
+            . $post->getFilename();
 
-        return $this;
-    }
-
-    public function save() : string
-    {
-        $dir = dirname($this->getTargetFile());
+        $dir = dirname($targetFile);
         if (!is_dir($dir)) {
             mkdir($dir, 0777, true);
         }
 
-        file_put_contents($this->getTargetFile(), $this->getHtml());
+        file_put_contents($targetFile, $this->twig->render('single.html.twig', [
+            'post' => $post,
+            'previous' => $previous,
+            'next' => $next,
+        ]));
 
-        return $this->getTargetFile();
-    }
-
-    protected function getTargetFile() : string
-    {
-        return $this->targetDir
-            . DIRECTORY_SEPARATOR
-            . $this->post->getFilename();
-    }
-
-    protected function getHtml() : string
-    {
-        return $this->twig->render('single.html.twig', [
-            'post' => $this->post
-        ]);
+        return $targetFile;
     }
 }
