@@ -42,14 +42,21 @@ class BlogBuilder
         return $posts;
     }
 
+    /**
+     * @param Post[] $posts newest first
+     */
     protected function buildPosts(array $posts) : void
     {
+        // All preview images first, so templates can also show those of the previous and next post
         foreach ($posts as $post) {
             // Posts with their own image keep it as preview
             if (null !== $this->shareImageRenderer && null === $post->getImage()) {
                 $post->setShareImage($this->shareImageRenderer->render($post));
             }
-            $this->postSaver->setPost($post)->save();
+        }
+
+        foreach ($posts as $i => $post) {
+            $this->postSaver->save($post, $posts[$i + 1] ?? null, $posts[$i - 1] ?? null);
         }
     }
 

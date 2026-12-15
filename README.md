@@ -90,6 +90,10 @@ Load stylesheets and other files from your theme with `asset()`, so browsers fet
 
 The version is a hash of the file's content and changes only when the file does. The path is relative to `public/`, so it works for the theme's `public_dirs` and for `static/`. The build fails if the file doesn't exist.
 
+## Previous and next post
+
+Besides `post`, `single.html.twig` gets `previous` (the next older post) and `next` (the next newer one), so a post can lead on to others. They are `null` for the oldest and the newest post. sprainNineteen lists them below the post with `includes/moreToRead.html.twig`.
+
 ## Archive and tag pages
 
 The archive and every tag get 20 posts per page: the first page is `index.html` in their folder, the others are `2.html`, `3.html` … next to it. Their templates get `page` (the number), `posts` (the posts of this page) and `archive` (`archive.numberOfPages`, `archive.dirName`, `archive.postsOfPage(n)`). sprainNineteen links the pages below the list with `includes/pagination.html.twig`.

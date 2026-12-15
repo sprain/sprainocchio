@@ -188,6 +188,36 @@ class BuildTest extends TestCase
         $this->assertStringNotContainsString('class="pagination"', file_get_contents($this->project . '/public/tags/business/index.html'));
     }
 
+    public function testLinksPreviousAndNextPost() : void
+    {
+        [$exitCode, $output] = $this->build();
+        $this->assertSame(0, $exitCode, $output);
+
+        // Newest to oldest: faire-preise, worth-reading, hopper, fuer-alle
+        $newest = 'https://example.com/blog/201906/faire-preise.html';
+        $link = 'https://example.com/blog/201904/worth-reading.html';
+        $quote = 'https://example.com/blog/201903/grace-hopper-the-most-dangerous-phrase.html';
+        $oldest = 'https://example.com/blog/201901/fuer-alle.html';
+
+        $this->assertSame([$link], $this->moreToRead('201906/faire-preise.html'), 'The newest post links only to the older one');
+        $this->assertSame([$newest, $quote], $this->moreToRead('201904/worth-reading.html'), 'Newer post first, then the older one');
+        $this->assertSame([$link, $oldest], $this->moreToRead('201903/grace-hopper-the-most-dangerous-phrase.html'));
+        $this->assertSame([$quote], $this->moreToRead('201901/fuer-alle.html'), 'The oldest post links only to the newer one');
+        $this->assertSame([], $this->moreToRead('ueber.html'), 'Pages are not posts');
+    }
+
+    public function testOnlyPostHasNoMoreToRead() : void
+    {
+        foreach (['ueber.md', 'hopper.md', 'link.md'] as $file) {
+            unlink($this->project . '/posts/' . $file);
+        }
+
+        [$exitCode, $output] = $this->build();
+        $this->assertSame(0, $exitCode, $output);
+
+        $this->assertStringNotContainsString('More to read', file_get_contents($this->project . '/public/201906/faire-preise.html'));
+    }
+
     public function testFailsOnLinkWithoutUrl() : void
     {
         $this->writePost('nowhere.md', "type: link\ndate: 2019-06-17\ntitle: Nowhere\n+++\nWhere to?");
@@ -257,6 +287,20 @@ class BuildTest extends TestCase
         // A post with its own image keeps it
         $this->assertFileDoesNotExist($this->project . '/public/share/201905/mit-bild.png');
         $this->assertStringContainsString('content="https://example.com/own.jpg"', file_get_contents($this->project . '/public/201905/mit-bild.html'));
+    }
+
+    /**
+     * @return string[] the addresses linked under "More to read"
+     */
+    protected function moreToRead(string $file) : array
+    {
+        $html = file_get_contents($this->project . '/public/' . $file);
+        if (!preg_match('~<nav aria-labelledby="more-to-read">.*?</nav>~s', $html, $nav)) {
+            return [];
+        }
+        preg_match_all('~href="([^"]+)"~', $nav[0], $links);
+
+        return $links[1];
     }
 
     protected function build() : array

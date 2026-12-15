@@ -4,6 +4,16 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.12.0 – 2026-12-15
+
+### Added
+- Previous and next post for `single.html.twig` ([#33](https://github.com/sprain/sprainocchio/issues/33)). Templates get `previous` (the next older post) and `next` (the next newer one), `null` at the ends; themes that ignore them keep working.
+- sprainNineteen: «More to read» below every post, with the next newer and the next older post (`includes/moreToRead.html.twig`). Until now a post ended without any link to another one.
+
+### Changed
+- `PostSaver::save()` takes the post and its neighbours, `setPost()` is gone (a first part of [#2](https://github.com/sprain/sprainocchio/issues/2)). This only matters if you call the class yourself.
+- Preview images of all posts are drawn before the first post is saved, so `previous.shareImage` and `next.shareImage` are set too.
+
 ## 0.11.3 – 2026-12-12
 
 ### Added
