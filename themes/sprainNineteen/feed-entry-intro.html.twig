@@ -1,0 +1,4 @@
+{# Shown above a post in the feed, where many readers hide the author. Links need {{ baseUrl }} here #}
+{% if post.author %}<p><em>By {{ post.author }}{% if post.meta.coauthor is defined %} and {{ post.meta.coauthor }}{% endif %}</em></p>
+{% elseif post.meta.coauthor is defined %}<p><em>Co-written by {{ post.meta.coauthor }}</em></p>
+{% endif %}

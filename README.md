@@ -133,7 +133,13 @@ title: My blog
 author: Jane Doe
 ```
 
-Posts with their own `author` keep it in the feed. Link the feed in your theme's `<head>` so feed readers find it:
+Posts with their own `author` keep it in the feed. Since many feed readers hide the author, a theme can put a line above each post's content with an optional template `feed-entry-intro.html.twig`. It gets `post`; write its links with `{{ baseUrl }}`, and output nothing for posts that need no line. sprainNineteen names the author of posts that have their own:
+
+```twig
+{% if post.author %}<p><em>By {{ post.author }}</em></p>{% endif %}
+```
+
+Link the feed in your theme's `<head>` so feed readers find it:
 
 ```twig
 <link rel="alternate" type="application/atom+xml" href="{{ baseUrl }}feed.xml">

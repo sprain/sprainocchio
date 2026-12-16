@@ -159,7 +159,8 @@ $container['feedSaver'] = function($c) {
         $c['blogConfig']['publicPath'],
         $c['blogConfig']['baseUrl'],
         $c['blogConfig']['title'],
-        $c['blogConfig']['author']
+        $c['blogConfig']['author'],
+        twig: $c['twig']
     );
 };
 

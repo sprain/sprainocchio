@@ -5,6 +5,8 @@ namespace Sprainocchio\Tests\Feed;
 use PHPUnit\Framework\TestCase;
 use Sprainocchio\Feed\FeedSaver;
 use Sprainocchio\Post\Post;
+use Twig\Environment;
+use Twig\Loader\ArrayLoader;
 
 class FeedSaverTest extends TestCase
 {
@@ -63,6 +65,32 @@ class FeedSaverTest extends TestCase
         $xml = simplexml_load_file($this->dir . '/feed.xml');
         $this->assertCount(20, $xml->entry);
         $this->assertSame('Post 25', (string) $xml->entry[0]->title);
+    }
+
+    public function testPutsIntroOfThemeAboveContent() : void
+    {
+        $this->saveWithTemplates(['feed-entry-intro.html.twig' => '{% if post.author %}<p>By {{ post.author }}</p>{% endif %}']);
+
+        $xml = simplexml_load_file($this->dir . '/feed.xml');
+        $this->assertSame("<p>By Claude (KI)</p>\n<p>Text von Experiment</p>", (string) $xml->entry[0]->content);
+        $this->assertSame('<p>Text von Faire Preise</p>', (string) $xml->entry[1]->content, 'Nothing is added when the template renders nothing');
+        $this->assertSame('Text von Experiment', (string) $xml->entry[0]->summary);
+    }
+
+    public function testThemeNeedsNoIntro() : void
+    {
+        $this->saveWithTemplates([]);
+
+        $xml = simplexml_load_file($this->dir . '/feed.xml');
+        $this->assertSame('<p>Text von Experiment</p>', (string) $xml->entry[0]->content);
+    }
+
+    protected function saveWithTemplates(array $templates) : void
+    {
+        (new FeedSaver($this->dir, 'https://example.com/', 'Blog', 'Manuel', twig: new Environment(new ArrayLoader($templates))))->save([
+            $this->post('2026-10-23', 'Experiment', 'Claude (KI)', []),
+            $this->post('2019-06-17', 'Faire Preise', null, []),
+        ]);
     }
 
     protected function post(string $date, string $title, ?string $author, array $tags) : Post

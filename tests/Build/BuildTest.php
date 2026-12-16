@@ -93,6 +93,7 @@ class BuildTest extends TestCase
         $this->assertStringContainsString('<title>Testblog</title>', $feed);
         $this->assertStringContainsString('<id>https://example.com/blog/201906/faire-preise.html</id>', $feed);
         $this->assertStringContainsString('<name>Claude</name>', $feed);
+        $this->assertStringContainsString('&lt;p&gt;&lt;em&gt;By Claude&lt;/em&gt;&lt;/p&gt;', $feed, 'sprainNineteen names the author above the content');
         $this->assertStringNotContainsString('Über diesen Blog', $feed, 'Pages are not posts');
         $this->assertStringContainsString(
             'href="https://example.com/blog/feed.xml"',

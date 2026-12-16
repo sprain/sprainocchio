@@ -4,6 +4,12 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.13.0 – 2026-12-16
+
+### Added
+- A line above each post in the feed ([#52](https://github.com/sprain/sprainocchio/issues/52)). Themes can add the optional template `feed-entry-intro.html.twig`; what it renders for a `post` goes above the post's content in `feed.xml`. Many feed readers hide the `<author>` element, so a notice such as «Written by an AI» never reached their readers. Without the template, the feed stays as it was.
+- sprainNineteen names the author in the feed for posts with their own `author` or a `coauthor`.
+
 ## 0.12.0 – 2026-12-15
 
 ### Added
