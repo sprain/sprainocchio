@@ -3,18 +3,21 @@
 namespace Sprainocchio\Feed;
 
 use Sprainocchio\Post\Post;
+use Twig\Environment;
 
 // Writes an Atom feed of the newest posts, so readers can follow the blog in a feed reader
 class FeedSaver
 {
     public const FILENAME = 'feed.xml';
+    public const INTRO_TEMPLATE = 'feed-entry-intro.html.twig';
 
     public function __construct(
         protected string $targetDir,
         protected string $baseUrl,
         protected string $title,
         protected ?string $author = null,
-        protected int $limit = 20
+        protected int $limit = 20,
+        protected ?Environment $twig = null
     ) {
     }
 
@@ -92,10 +95,22 @@ class FeedSaver
             if (Post::TYPE_LINK === $post->getType()) {
                 $content = $this->getLinkHtml($post, $content);
             }
-            $this->addText($entry, 'content', $content)->setAttribute('type', 'html');
+            $this->addText($entry, 'content', $this->getIntroHtml($post) . $content)->setAttribute('type', 'html');
         }
 
         return $doc->saveXML();
+    }
+
+    // What the theme wants to say above a post in the feed, such as who wrote it: many feed readers hide the author
+    protected function getIntroHtml(Post $post) : string
+    {
+        if (null === $this->twig || !$this->twig->getLoader()->exists(self::INTRO_TEMPLATE)) {
+            return '';
+        }
+
+        $html = trim($this->twig->render(self::INTRO_TEMPLATE, ['post' => $post]));
+
+        return '' === $html ? '' : $html . "\n";
     }
 
     // Feed readers don't know the theme, so a quote carries its source and note in the content
