@@ -33,7 +33,7 @@
     ],
     "minimum-stability": "stable",
     "suggest": {
-        "ext-gd": "Needed for preview images (share_images in the theme's config.yml)"
+        "ext-gd": "Needed for preview images and smaller copies of photos (share_images and responsive_images in the theme's config.yml)"
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4"

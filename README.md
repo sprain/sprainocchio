@@ -67,6 +67,20 @@ Images from `static/` get `width` and `height` from the file, so browsers reserv
 
 Every image after the first in a post gets `loading="lazy"` and `decoding="async"`, so browsers load it only when the reader scrolls near it. The first image stays eager, since it is often visible right away. Images with their own `loading` attribute stay as written.
 
+## Smaller images for phones
+
+Photos are often wider than a phone can show. Turn on `responsive_images` in your theme's `config.yml`, and the build writes smaller copies of wide JPEGs from `static/` into `public/` (`media/ronda.jpg` → `media/ronda-800w.jpg`) and offers them with `srcset`, so browsers load only what they need:
+
+```yaml
+responsive_images:
+  sizes: '(min-width: 880px) 40rem, calc(100vw - 4rem)'  # how wide images appear in your theme, default 100vw
+  widths: [800, 1200, 1600]                               # optional, in pixels; this is the default
+```
+
+`src` keeps pointing to the original. Copies are made only when they are smaller than the original in pixels and bytes. Other formats, rotated photos (Exif orientation) and images with their own `width`, `height` or `srcset` stay as written. Scripts such as a lightbox should use `img.src` and the `width` attribute, because `img.naturalWidth` describes the copy the browser chose.
+
+This needs PHP's GD extension; without it, the images stay as they are.
+
 ## Escaping
 
 Templates are autoescaped, but only where HTML needs it: `<`, `"` and an `&` that could start a character reference become entities, everything else (`'`, `>`, `«»`, umlauts) stays as written. Link previews then show `It's Love > Money` instead of `It&#039;s Love &gt; Money`. Quote attributes with double quotes (`content="{{ post.title }}"`), and don't add `|e`: autoescaping already covers it.
