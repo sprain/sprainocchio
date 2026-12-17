@@ -4,6 +4,15 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.14.0 – 2026-12-17
+
+### Added
+- Smaller copies of large photos for phones ([#54](https://github.com/sprain/sprainocchio/issues/54)). With `responsive_images` in the theme's `config.yml`, the build writes 800, 1200 and 1600 px wide copies of wider JPEGs from `static/` into `public/` (`photo-800w.jpg`) and offers them with `srcset` and `sizes`, so browsers load the one that fits. `src` still points to the original. Colour profiles are kept. Needs GD; without it, and for themes without the setting, images stay as they were.
+- sprainNineteen uses it.
+
+### Upgrading
+- If your theme turns this on and has a lightbox or a similar script: `img.naturalWidth` and `img.currentSrc` then describe the copy the browser chose. Use the `width` attribute and `img.src` for the original.
+
 ## 0.13.0 – 2026-12-16
 
 ### Added

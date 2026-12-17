@@ -3,6 +3,7 @@
 namespace Sprainocchio\Post;
 
 use Dom\HTMLDocument;
+use Sprainocchio\Image\ResponsiveImages;
 use Sprainocchio\Util\Urlizer;
 use Symfony\Component\Finder\SplFileInfo;
 use Symfony\Component\Yaml\Yaml;
@@ -19,7 +20,8 @@ class PostCreator
     public function __construct(
         protected \Parsedown $mdParser,
         protected ?string $staticPath = null,
-        protected ?string $baseUrl = null
+        protected ?string $baseUrl = null,
+        protected ?ResponsiveImages $responsiveImages = null
     ) {
     }
 
@@ -241,7 +243,8 @@ class PostCreator
     }
 
     // Images from the static folder get width and height, so browsers reserve their space and the text doesn't jump
-    // while they load. External images, images that already have a size and files PHP can't measure stay as written
+    // while they load, and smaller copies to choose from if the theme wants them. External images, images that already
+    // have a size and files PHP can't measure stay as written
     protected function addImageSizes(string $html) : string
     {
         if (null === $this->staticPath) {
@@ -256,13 +259,21 @@ class PostCreator
                     return $tag;
                 }
 
-                $file = $this->findStaticFile(html_entity_decode($src[1], ENT_QUOTES | ENT_HTML5));
+                $url = html_entity_decode($src[1], ENT_QUOTES | ENT_HTML5);
+                $file = $this->findStaticFile($url);
                 $size = null === $file ? false : @getimagesize($file);
                 if (false === $size || $size[0] < 1 || $size[1] < 1) {
                     return $tag;
                 }
 
-                return preg_replace('~\s*/?>$~', sprintf(' width="%d" height="%d"$0', $size[0], $size[1]), $tag, 1);
+                $attributes = sprintf(' width="%d" height="%d"', $size[0], $size[1]);
+                if (!preg_match('~\ssrcset\s*=~i', $tag)) {
+                    foreach ($this->responsiveImages?->getAttributes($url, $file) ?? [] as $name => $value) {
+                        $attributes .= sprintf(' %s="%s"', $name, htmlspecialchars($value));
+                    }
+                }
+
+                return preg_replace_callback('~\s*/?>$~', fn(array $end) => $attributes . $end[0], $tag, 1);
             },
             $html
         );

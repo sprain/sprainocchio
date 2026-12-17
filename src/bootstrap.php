@@ -15,6 +15,7 @@ use Sprainocchio\Archive\Archive;
 use Sprainocchio\Archive\ArchiveSaver;
 use Sprainocchio\Blog\BlogBuilder;
 use Sprainocchio\Feed\FeedSaver;
+use Sprainocchio\Image\ResponsiveImages;
 use Sprainocchio\Page\PageBuilder;
 use Sprainocchio\Redirect\RedirectSaver;
 use Sprainocchio\ShareImage\ShareImageRenderer;
@@ -96,7 +97,21 @@ $container['postCreator'] = function($c) {
     return new PostCreator(
         new Parsedown(),
         $c['blogConfig']['staticPath'],
-        $c['blogConfig']['baseUrl']
+        $c['blogConfig']['baseUrl'],
+        $c['responsiveImages']
+    );
+};
+
+// Only when the theme configures responsive_images
+$container['responsiveImages'] = function($c) {
+    if (!isset($c['themeConfig']['responsive_images'])) {
+        return null;
+    }
+
+    return new ResponsiveImages(
+        $c['blogConfig']['staticPath'],
+        $c['blogConfig']['publicPath'],
+        $c['themeConfig']['responsive_images']
     );
 };
 

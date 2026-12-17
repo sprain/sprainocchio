@@ -8,3 +8,7 @@ template:
   # A description of yourself
   description: "A little something about yourself. What motivates you to write? Where are you an expert in? What's your favourite ice cream?<br><br>
               Include <u>HTML</u> and <a href='http://www.hamsterdance.org/hamsterdance/'>links</a>."
+
+# Smaller copies of large photos for phones, written by the engine; sizes is the width of the text column
+responsive_images:
+  sizes: '(min-width: 880px) 40rem, calc(100vw - 4rem)'
