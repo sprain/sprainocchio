@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{# Address of this page: canonical link, and the skip link in base.html.twig #}
+{% set page_url = baseUrl ~ (page > 1 ? page ~ '.html' : '') %}
+
+{% block headertags %}
+    {% include 'includes/metaTags.html.twig' with {
+        meta_title: theme.site_title,
+        meta_browser_title: theme.site_title ~ (page > 1 ? ' – Page ' ~ page : ''),
+        meta_url: page_url,
+        meta_description: theme.site_description
+    } %}
+{% endblock %}
+
+{% block content %}
+    {% if page > 1 %}
+        {# Whoever pages back looks for a list, not for an old post in full #}
+        <header class="list-header">
+            <p class="kicker">Page {{ page }}</p>
+            <h1>Older posts</h1>
+        </header>
+        <div class="post-list">
+            {% for post in posts %}
+                {% include 'includes/listItem.html.twig' with {"post": post} %}
+            {% endfor %}
+        </div>
+    {% else %}
+        {# The newest article stays on top; quotes and links don't push it away and appear in the list below #}
+        {% set featured = (posts|filter(p => p.type == 'article')|first) ?: posts|first %}
+        {% if featured %}
+            {% include 'includes/postContent.html.twig' with {"post": featured, "link": true} %}
+        {% endif %}
+
+        {% set others = posts|filter(p => p.filename != featured.filename) %}
+        {% if others|length > 0 %}
+            <section class="post-list" aria-labelledby="more">
+                <h2 class="list-heading" id="more">More posts</h2>
+                {% for post in others %}
+                    {% include 'includes/listItem.html.twig' with {"post": post} %}
+                {% endfor %}
+            </section>
+        {% endif %}
+    {% endif %}
+
+    {% include 'includes/allPosts.html.twig' %}
+{% endblock %}

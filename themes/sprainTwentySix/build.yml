@@ -1,0 +1,6 @@
+# Directories which are copied into the public folder
+public_dirs:
+  - styles
+  - scripts
+  - fonts
+  - images

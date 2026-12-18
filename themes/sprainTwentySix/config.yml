@@ -1,0 +1,43 @@
+template:
+  # Your name
+  your_name: 'Susy McFitzgerald'
+
+  # A photo of yourself, square: a full URL, or a path in your public folder.
+  # Put your own into static/media/ and write e.g. 'media/me.jpg'
+  photo_url: 'images/placeholder.svg'
+
+  # Title and description of the blog, used in the sidebar, browser tabs, search results and link previews
+  site_title: 'My blog'
+  site_description: 'A little something about this blog.'
+
+  # A description of yourself, shown as HTML in the sidebar
+  description: |
+    <p>A little something about yourself. What motivates you to write? Where are you an expert in? What’s your favourite ice cream?</p>
+    <p>Include <em>HTML</em> and <a href="https://en.wikipedia.org/wiki/Hampster_Dance">links</a>.</p>
+
+  # Image for link previews (1200 × 630) on pages and posts without their own: a full URL, or a path
+  # in your public folder
+  share_image: ~
+
+  # Links at the end of the sidebar, besides archive and feed, e.g. to files from your pages folder
+  # links:
+  #   About: about.html
+  links: {}
+
+# Smaller copies of large photos for phones, written by the engine; sizes is the width of an image in the
+# text column (--measure and --gutter in styles/theme.css)
+responsive_images:
+  sizes: '(min-width: 44rem) 40rem, (min-width: 37.5rem) calc(100vw - 4rem), calc(100vw - 2.5rem)'
+
+# A preview image with the title for every post without its own image, drawn by the engine. Needs PHP's GD
+# extension with FreeType and a baseUrl in your blog's config.yml; remove the # to turn it on
+# share_images:
+#   font: share/bricolage-grotesque-750.ttf
+#   meta_font: share/jetbrains-mono-500.ttf
+#   background: '#f6f5f1'
+#   color: '#15171c'
+#   meta_color: '#555a66'
+#   label_color: '#4a2fd6'
+#   label: "{{ theme.site_title }}"
+#   title: "{% if post.type == 'quote' %}“{{ post.content|striptags|trim }}”{% else %}{{ post.title }}{% endif %}"
+#   meta: "{{ post.date|date('j F Y') }}{% if post.type == 'link' %} · {{ post.domain }}{% endif %}"

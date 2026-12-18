@@ -1,0 +1,3 @@
+{# Shown above a post in the feed, where many readers hide the author: the same line as includes/authorNotice.html.twig #}
+{% set coauthor = post.meta.coauthor ?? null %}
+{% if post.author or coauthor %}<p><em>Written by {{ post.author ?: theme.your_name }}{% if coauthor %} and {{ coauthor }}{% endif %}</em></p>{% endif %}

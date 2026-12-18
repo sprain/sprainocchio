@@ -15,7 +15,7 @@ You will see that it is a simple textfile written in [Markdown](https://github.c
 
 ## Configure your blog
 * Check out `config.yml` in project root
-* Also check out `themes/sprainNineteen/config.yml`
+* Your name, photo and the title of your blog are in `themes/sprainTwentySix/config.yml`
 
 ## Deploy your blog
 * You need to put the generated content of the `public` folder onto the internet somewhere. How you do that is currently totally up to you.
@@ -25,5 +25,7 @@ You will see that it is a simple textfile written in [Markdown](https://github.c
 Planned improvements are tracked in the [issues on GitHub](https://github.com/sprain/sprainocchio/issues).
 You are welcome to contribute [on Github](https://github.com/sprain/sprainocchio).
 
-Oh, the template supports images, too:
-<div><img src="https://images.unsplash.com/photo-1764462752458-3d07cfc92fb0?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"></div>
+Oh, the template supports images, too. Put your own into `static/media/`:
+
+![A bright sun above layers of violet hills](media/welcome.jpg)
+*An italic line right below an image becomes its caption*

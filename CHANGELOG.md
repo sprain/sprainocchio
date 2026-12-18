@@ -4,6 +4,19 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.15.0 – 2026-12-18
+
+### Added
+- A new bundled theme, sprainTwentySix, derived from the theme of sprain.ch/blog ([#69](https://github.com/sprain/sprainocchio/issues/69)): light and dark, archive by year with a search, years in the page links, photos that open large, Bluesky posts that load on click, boxes for later additions, poems, code blocks, print styles, page titles, canonical addresses and link previews on every page. Fonts (SIL OFL) and the placeholder photo are included, so a visit contacts no other server.
+- The welcome post shows an image from `static/` with a caption instead of one from Unsplash.
+
+### Changed
+- New blogs start with sprainTwentySix (`config.dist.yml`). sprainNineteen stays for blogs that use it, but new features go into sprainTwentySix.
+- README: "Getting started" installs the newest version instead of 0.3 ([#71](https://github.com/sprain/sprainocchio/issues/71)).
+
+### Upgrading
+- Nothing to do if your `config.yml` names a theme. Without a `config.yml`, add one with `theme: sprainNineteen` to keep the old look.
+
 ## 0.14.0 – 2026-12-17
 
 ### Added

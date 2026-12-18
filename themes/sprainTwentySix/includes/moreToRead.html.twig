@@ -1,0 +1,12 @@
+{# Below a single post: the next newer and the next older post, then the way to the archive. Nothing if it is the only post #}
+{% if next or previous %}
+<div class="further">
+    <nav aria-labelledby="more-to-read">
+        <h2 class="list-heading" id="more-to-read">More to read</h2>
+        {% for neighbour in [next, previous]|filter(p => p) %}
+            {% include 'includes/listItem.html.twig' with {"post": neighbour} %}
+        {% endfor %}
+    </nav>
+    {% include 'includes/allPosts.html.twig' %}
+</div>
+{% endif %}

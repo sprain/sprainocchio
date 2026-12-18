@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{# Address of this page: canonical link, and the skip link in base.html.twig #}
+{% set page_url = baseUrl ~ archive.dirName ~ '/' ~ (page > 1 ? page ~ '.html' : '') %}
+
+{% block headertags %}
+    {% include 'includes/metaTags.html.twig' with {
+        meta_title: archive.name ~ (page > 1 ? ' – Page ' ~ page : ''),
+        meta_url: page_url,
+        meta_description: theme.site_description
+    } %}
+{% endblock %}
+
+{% block content %}
+    <header class="list-header">
+        <p class="kicker">Topic</p>
+        <h1>{{ archive.name }}</h1>
+    </header>
+    <div class="post-list">
+        {% for post in archive.postsOfPage(page) %}
+            {% include 'includes/listItem.html.twig' with {"post": post} %}
+        {% endfor %}
+    </div>
+    {% include 'includes/pagination.html.twig' %}
+{% endblock %}

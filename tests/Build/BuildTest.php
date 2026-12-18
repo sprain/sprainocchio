@@ -2,47 +2,8 @@
 
 namespace Sprainocchio\Tests\Build;
 
-use PHPUnit\Framework\TestCase;
-
-// Builds a small blog project with bin/sprainocchio, the way a blog that requires sprainocchio does
-class BuildTest extends TestCase
+class BuildTest extends BuildTestCase
 {
-    protected string $project;
-
-    protected function setUp() : void
-    {
-        $this->project = sys_get_temp_dir() . '/sprainocchio-build-' . uniqid();
-        mkdir($this->project . '/posts', 0777, true);
-        mkdir($this->project . '/static/media', 0777, true);
-
-        $this->copyDirectory(dirname(__DIR__, 2) . '/themes/sprainNineteen', $this->project . '/themes/sprainNineteen');
-
-        file_put_contents($this->project . '/config.yml', <<<YML
-            theme: sprainNineteen
-            baseUrl: https://example.com/blog/
-            title: Testblog
-            language: de
-            redirects:
-              old/page.html: 201906/faire-preise.html
-            YML);
-
-        file_put_contents($this->project . '/static/media/image.png', 'png');
-
-        $this->writePost('faire-preise.md', "tags: [Business]\ndate: 2019-06-17\n+++\n# Faire Preise\n\nText.");
-        $this->writePost('ueber.md', "tags: [Über uns]\ndate: 2019-01-13\nauthor: Claude\n+++\n# Für alle\n\nText.");
-
-        $this->writePost('hopper.md', "type: quote\ntags: [Leben]\ndate: 2019-03-01\nsource: Grace Hopper\nsource_url: https://example.com/hopper\n+++\nThe most dangerous phrase.");
-        $this->writePost('link.md', "type: link\ntags: [Internet]\ndate: 2019-04-02\nurl: https://www.example.org/read\ntitle: Worth reading\n+++\nA *short* note.");
-
-        mkdir($this->project . '/pages');
-        file_put_contents($this->project . '/pages/about.md', "slug: ueber\n+++\n# Über diesen Blog\n\nText.");
-    }
-
-    protected function tearDown() : void
-    {
-        $this->removeDirectory($this->project);
-    }
-
     public function testBuildsBlog() : void
     {
         [$exitCode, $output] = $this->build();
@@ -302,42 +263,5 @@ class BuildTest extends TestCase
         preg_match_all('~href="([^"]+)"~', $nav[0], $links);
 
         return $links[1];
-    }
-
-    protected function build() : array
-    {
-        $command = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(dirname(__DIR__, 2) . '/bin/sprainocchio') . ' 2>&1';
-        exec('cd ' . escapeshellarg($this->project) . ' && ' . $command, $output, $exitCode);
-
-        return [$exitCode, implode("\n", $output)];
-    }
-
-    protected function writePost(string $name, string $content) : void
-    {
-        file_put_contents($this->project . '/posts/' . $name, $content);
-    }
-
-    protected function copyDirectory(string $src, string $dest) : void
-    {
-        mkdir($dest, 0777, true);
-        foreach (new \DirectoryIterator($src) as $f) {
-            if ($f->isFile()) {
-                copy($f->getRealPath(), $dest . '/' . $f->getFilename());
-            } elseif (!$f->isDot() && $f->isDir()) {
-                $this->copyDirectory($f->getRealPath(), $dest . '/' . $f->getFilename());
-            }
-        }
-    }
-
-    protected function removeDirectory(string $dir) : void
-    {
-        $files = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS),
-            \RecursiveIteratorIterator::CHILD_FIRST
-        );
-        foreach ($files as $file) {
-            $file->isDir() ? rmdir($file->getRealPath()) : unlink($file->getRealPath());
-        }
-        rmdir($dir);
     }
 }
