@@ -1,0 +1,5 @@
+{# Who wrote it, above the title of posts and pages that have their own author or a coauthor #}
+{% set coauthor = item.meta.coauthor ?? null %}
+{% if item.author or coauthor %}
+    <p class="author-notice">Written by {{ item.author ?: theme.your_name }}{% if coauthor %} and {{ coauthor }}{% endif %}</p>
+{% endif %}

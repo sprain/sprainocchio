@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{# Address of this page: canonical link, and the skip link in base.html.twig #}
+{% set page_url = baseUrl ~ post.filename %}
+
+{% block headertags %}
+    {% include 'includes/metaTags.html.twig' with {
+        meta_title: post.type == 'quote' and post.title == post.source ? 'Quote by ' ~ post.source : post.title,
+        meta_url: page_url,
+        meta_description: post.summary,
+        meta_type: 'article',
+        meta_image: post.image ?: (post.shareImage ? baseUrl ~ post.shareImage : null),
+        meta_image_generated: not post.image and post.shareImage,
+        meta_published: post.date,
+        meta_author: (post.author ?: theme.your_name) ~ (post.meta.coauthor is defined ? ', ' ~ post.meta.coauthor : '')
+    } %}
+{% endblock %}
+
+{% block content %}
+    {% include 'includes/postContent.html.twig' with {"post": post} %}
+    {% include 'includes/moreToRead.html.twig' %}
+{% endblock %}

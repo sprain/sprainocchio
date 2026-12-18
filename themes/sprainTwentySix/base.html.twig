@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="{{ language }}">
+	<head>
+		<base href="{{ baseUrl }}">
+		<meta charset="UTF-8">
+		{% block headertags %}
+		{% endblock %}
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		{# Light and dark variant follow the system setting #}
+		<meta name="color-scheme" content="light dark">
+		<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+		<meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)">
+		<link rel="alternate" type="application/atom+xml" title="{{ theme.site_title }}" href="{{ baseUrl }}feed.xml">
+		{# The two fonts every page needs load first; italics and mono follow when used #}
+		<link rel="preload" href="{{ asset('fonts/inter.woff2') }}" as="font" type="font/woff2" crossorigin>
+		<link rel="preload" href="{{ asset('fonts/bricolage-grotesque.woff2') }}" as="font" type="font/woff2" crossorigin>
+		<link rel="stylesheet" href="{{ asset('styles/theme.css') }}">
+		{# Shows embedded Bluesky posts only after a click #}
+		<script src="{{ asset('scripts/bluesky.js') }}" defer></script>
+		{# Photos open large when clicked #}
+		<script src="{{ asset('scripts/lightbox.js') }}" defer></script>
+	</head>
+	{% set photo = theme.photo_url matches '~^(https?:)?//~' ? theme.photo_url : baseUrl ~ theme.photo_url %}
+	<body>
+		{# Full address: with <base href>, «#content» alone would open the front page #}
+		<a class="skip-link" href="{{ page_url ?? baseUrl }}#content">Skip to content</a>
+		<div class="page">
+			{# Top bar on phones and tablets: who writes here, and the way back to the front page. On the desktop the sidebar does this #}
+			<header class="topbar">
+				<a class="wordmark" href="{{ baseUrl }}">
+					<img src="{{ photo }}" alt="" width="36" height="36">
+					<span>{{ theme.site_title }}</span>
+				</a>
+				<nav aria-label="Main">
+					<a href="{{ baseUrl }}archive/">Archive</a>
+				</nav>
+			</header>
+
+			<main id="content" tabindex="-1">
+				{% block content %}
+				{% endblock %}
+			</main>
+
+			<aside class="sidebar" aria-label="About {{ theme.your_name }}">
+				<div class="sidebar-inner">
+					<a class="sidebar-photo" href="{{ baseUrl }}"><img src="{{ photo }}" alt="{{ theme.your_name }}, home page" width="160" height="160"></a>
+					<p class="sidebar-wordmark"><a href="{{ baseUrl }}">{{ theme.site_title }}</a></p>
+					<h2>{{ theme.your_name }}</h2>
+					<div class="sidebar-text">
+						{{ theme.description|raw }}
+					</div>
+					<nav class="sidebar-meta" aria-label="About this website">
+						<a href="{{ baseUrl }}archive/">Archive</a>
+						{% for label, url in theme.links ?? {} %}
+						<a href="{{ url matches '~^([a-z]+:|//)~i' ? url : baseUrl ~ url }}">{{ label }}</a>
+						{% endfor %}
+						<a href="{{ baseUrl }}feed.xml">Subscribe to the feed</a>
+					</nav>
+				</div>
+			</aside>
+		</div>
+	</body>
+</html>

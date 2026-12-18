@@ -1,0 +1,8 @@
+{# On the front page (link: true) the title links to the post's own address; it is the first <h1> in the content #}
+{% set parts = post.content|split('</h1>', 2) %}
+{% set head = parts[0]|split('<h1>', 2) %}
+{% if link ?? false and parts|length == 2 and head|length == 2 %}
+{{ head[0]|raw }}<h1><a class="permalink" href="{{ baseUrl }}{{ post.filename }}">{{ head[1]|raw }}</a></h1>{{ parts[1]|raw }}
+{% else %}
+{{ post.content|raw }}
+{% endif %}

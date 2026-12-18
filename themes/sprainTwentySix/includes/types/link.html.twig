@@ -1,0 +1,6 @@
+{# A link: the title leads to the page it points to, its domain quietly below, then the note about it #}
+<div class="link-post">
+    <h1><a href="{{ post.url }}">{{ post.title }}<span class="link-arrow" aria-hidden="true"> ↗</span></a></h1>
+    <p class="link-domain">{{ post.domain }}</p>
+</div>
+{{ post.content|raw }}

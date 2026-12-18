@@ -1,0 +1,97 @@
+<?php
+
+namespace Sprainocchio\Tests\Build;
+
+class SprainTwentySixTest extends BuildTestCase
+{
+    protected const THEME = 'sprainTwentySix';
+
+    protected function setUp() : void
+    {
+        parent::setUp();
+
+        // 21 more posts: front page, archive and tag page "Serie" get a second page (20 posts per page)
+        $this->writePost('photo.md', "date: 2017-05-01\nslug: photo\n+++\n# Photo\n\n![A photo](media/image.png)");
+        for ($i = 1; $i <= 21; $i++) {
+            $this->writePost("serie-$i.md", sprintf("tags: [Serie]\ndate: 2018-01-%02d\nslug: serie-%d\n+++\n# Serie %d\n\nText.", $i, $i, $i));
+        }
+
+        [$exitCode, $output] = $this->build();
+        $this->assertSame(0, $exitCode, $output);
+    }
+
+    public function testEveryPageHasTitleAndCanonicalAddress() : void
+    {
+        foreach ([
+            'index.html' => ['My blog', ''],
+            '2.html' => ['My blog – Page 2', '2.html'],
+            'archive/index.html' => ['Archive – My blog', 'archive/'],
+            'archive/2.html' => ['Archive – Page 2 – My blog', 'archive/2.html'],
+            'tags/serie/index.html' => ['Serie – My blog', 'tags/serie/'],
+            '201906/faire-preise.html' => ['Faire Preise – My blog', '201906/faire-preise.html'],
+            'ueber.html' => ['Über diesen Blog – My blog', 'ueber.html'],
+        ] as $file => [$title, $path]) {
+            $html = $this->read($file);
+            $this->assertStringContainsString("<title>$title</title>", $html, $file);
+            $this->assertStringContainsString('<link rel="canonical" href="https://example.com/blog/' . $path . '">', $html, $file);
+            $this->assertStringContainsString('<a class="skip-link" href="https://example.com/blog/' . $path . '#content">', $html, $file);
+            $this->assertSame(1, substr_count($html, '<h1>'), $file . ' has one main heading');
+        }
+    }
+
+    public function testLoadsNothingFromOtherServers() : void
+    {
+        $html = $this->read('index.html');
+        preg_match_all('~<(?:img|script|iframe)[^>]+src="([^"]+)"|<link rel="(?:stylesheet|preload|icon)"[^>]+href="([^"]+)"~', $html, $matches, PREG_SET_ORDER);
+        $this->assertNotEmpty($matches);
+
+        foreach ($matches as $match) {
+            $url = $match[2] ?? $match[1];
+            $this->assertStringStartsWith('https://example.com/blog/', $url);
+            $this->assertFileExists($this->project . '/public/' . preg_replace('~^https://example\.com/blog/|\?.*$~', '', $url));
+        }
+
+        $this->assertDoesNotMatchRegularExpression('~url\([\'"]?(https?:)?//~', $this->read('styles/theme.css'));
+    }
+
+    public function testFrontPageShowsNewestArticleAndListsTheRest() : void
+    {
+        $first = $this->read('index.html');
+        $this->assertStringContainsString('<h1><a class="permalink" href="https://example.com/blog/201906/faire-preise.html">Faire Preise</a></h1>', $first);
+        $this->assertStringContainsString('<a href="https://example.com/blog/archive/">All posts in the archive →</a>', $first);
+
+        // The second page is only a list
+        $second = $this->read('2.html');
+        $this->assertStringContainsString('<h1>Older posts</h1>', $second);
+        $this->assertStringNotContainsString('<article', $second);
+        $this->assertStringContainsString('201801/serie-1.html', $second);
+    }
+
+    public function testArchiveGroupsByYearAndCanBeSearched() : void
+    {
+        $archive = $this->read('archive/index.html');
+        $this->assertStringContainsString('<h2 id="year-2019">2019</h2>', $archive);
+        $this->assertStringContainsString('<h2 id="year-2018">2018</h2>', $archive);
+        $this->assertStringContainsString('aria-label="Page 2: 2018 to 2017">2018–2017</a>', $archive);
+
+        $this->assertSame(26, substr_count($archive, 'data-search="'), 'Every post can be found, also those on later pages');
+        $this->assertStringNotContainsString('data-search="', $this->read('archive/2.html'));
+    }
+
+    public function testLinkPreviewsHaveTheFullAddressOfTheImage() : void
+    {
+        $this->assertStringContainsString('<meta property="og:image" content="https://example.com/blog/media/image.png">', $this->read('201705/photo.html'));
+    }
+
+    public function testNamesOtherAuthors() : void
+    {
+        $this->assertStringContainsString('Written by Claude', $this->read('201901/fuer-alle.html'));
+        $this->assertStringNotContainsString('Written by', $this->read('201906/faire-preise.html'));
+        $this->assertStringContainsString('Written by Claude', $this->read('feed.xml'));
+    }
+
+    protected function read(string $file) : string
+    {
+        return file_get_contents($this->project . '/public/' . $file);
+    }
+}

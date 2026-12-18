@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{# Address of this page: canonical link, and the skip link in base.html.twig #}
+{% set page_url = baseUrl ~ 'archive/' ~ (page > 1 ? page ~ '.html' : '') %}
+
+{% block headertags %}
+    {% include 'includes/metaTags.html.twig' with {
+        meta_title: 'Archive' ~ (page > 1 ? ' – Page ' ~ page : ''),
+        meta_url: page_url,
+        meta_description: theme.site_description
+    } %}
+    {% if page == 1 %}
+        {# Filters all posts while typing #}
+        <script src="{{ asset('scripts/search.js') }}" defer></script>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <header class="list-header">
+        <p class="kicker">All posts</p>
+        <h1>Archive</h1>
+    </header>
+    {% if page == 1 %}
+        {# Search over all posts, without outside services: every post is in the page, hidden, with its title, summary, tags and first words; scripts/search.js shows the matches while typing. Without JavaScript the form stays hidden #}
+        <form class="search" role="search" action="{{ baseUrl }}archive/" hidden>
+            <label for="search">Search the archive</label>
+            <input type="search" id="search" name="q" autocomplete="off" spellcheck="false">
+        </form>
+        <p class="search-status" aria-live="polite" hidden></p>
+        <section class="post-list search-results" aria-label="Search results" hidden>
+            {% for p in 1..archive.numberOfPages %}
+                {% for post in archive.getPostsOfPage(p) %}
+                    {% set words = (post.content ?? '')|striptags|split(' ')|slice(0, 60)|join(' ') %}
+                    {% set search_text = [post.title, post.summary, post.tags|join(' '), post.type == 'article' ? '' : post.type, post.source, post.domain, post.author, post.meta.coauthor ?? '', post.date|date('F Y'), words]|join(' ')|replace({"\n": ' '}) %}
+                    {% include 'includes/listItem.html.twig' with {"post": post, "search_text": search_text} %}
+                {% endfor %}
+            {% endfor %}
+        </section>
+    {% endif %}
+    {# One group per year, newest first, so a reader looking for a certain time sees where it starts #}
+    {% set years = posts|reduce((years, p) => p.date|date('Y') in years ? years : years|merge([p.date|date('Y')]), []) %}
+    {% for year in years %}
+        <section class="post-list list-year" aria-labelledby="year-{{ year }}">
+            <h2 id="year-{{ year }}">{{ year }}</h2>
+            {% for post in posts|filter(p => p.date|date('Y') == year) %}
+                {% include 'includes/listItem.html.twig' with {"post": post} %}
+            {% endfor %}
+        </section>
+    {% endfor %}
+    {% include 'includes/pagination.html.twig' %}
+{% endblock %}

@@ -14,7 +14,7 @@ PHP 8.5 or newer with the `dom` extension.
 ## Getting started
 
 1. Fetch the project with [Composer](https://getcomposer.org/).<br>
-`composer create-project sprain/sprainocchio sprainocchio ^0.3`
+`composer create-project sprain/sprainocchio`
 
 2. Run the build process.<br>
 `php sprainocchio/builder.php`
@@ -27,6 +27,43 @@ PHP 8.5 or newer with the `dom` extension.
 Instead of writing posts inside the sprainocchio folder, you can keep your blog in its own project and require sprainocchio via Composer. Your project then holds `config.yml`, `posts/`, `themes/` and optionally `pages/` (pages outside the post lists, like an about page) and `static/` (files copied into `public/` as they are, e.g. images). Build it from the project folder with:
 
 `vendor/bin/sprainocchio`
+
+## Themes
+
+Two themes are included; choose one with `theme` in `config.yml`. Your name, photo and description are in the theme's own `config.yml`.
+
+- **sprainTwentySix** (default): derived from the theme of [sprain.ch/blog](https://www.sprain.ch/blog/). Light and dark, archive by year with a search, photos that open large, link previews, print styles. Its fonts are included, so a visit contacts no other server. Preview images with the post's title are prepared in its `config.yml`.
+- **sprainNineteen**: the older, simpler theme. It stays for blogs that use it; new features go into sprainTwentySix.
+
+sprainTwentySix also styles a few things you write as HTML in a post. Markdown isn't parsed inside them.
+
+A later addition:
+
+```html
+<aside class="update">
+<p class="update-label">Update, 18 December 2026</p>
+<p>What has changed since.</p>
+</aside>
+```
+
+A poem, with each verse on its own line:
+
+```html
+<figure class="poem">
+<figcaption>Title</figcaption>
+<p><span class="verse">First line</span><br>
+<span class="verse indent">Indented line</span></p>
+</figure>
+```
+
+A Bluesky post, which loads only after a click, so that opening the page sends nothing to Bluesky:
+
+```html
+<div class="bluesky-embed" data-bluesky-uri="at://did:plc:…/app.bsky.feed.post/…"
+     data-bluesky-author="Name" data-bluesky-handle="name.bsky.social">
+<p><a href="https://bsky.app/profile/name.bsky.social/post/…">Post by Name on Bluesky</a></p>
+</div>
+```
 
 ## Quotes and links
 
@@ -87,7 +124,7 @@ Templates are autoescaped, but only where HTML needs it: `<`, `"` and an `&` tha
 
 ## Language
 
-Set the language of your pages in `config.yml` (default `en`). Templates get it as `language`; sprainNineteen writes it into `<html lang="…">`, so screen readers pick the right voice and browsers can hyphenate and translate:
+Set the language of your pages in `config.yml` (default `en`). Templates get it as `language`; the included themes write it into `<html lang="…">`, so screen readers pick the right voice and browsers can hyphenate and translate:
 
 ```yaml
 language: de
@@ -106,11 +143,11 @@ The version is a hash of the file's content and changes only when the file does.
 
 ## Previous and next post
 
-Besides `post`, `single.html.twig` gets `previous` (the next older post) and `next` (the next newer one), so a post can lead on to others. They are `null` for the oldest and the newest post. sprainNineteen lists them below the post with `includes/moreToRead.html.twig`.
+Besides `post`, `single.html.twig` gets `previous` (the next older post) and `next` (the next newer one), so a post can lead on to others. They are `null` for the oldest and the newest post. The included themes list them below the post with `includes/moreToRead.html.twig`.
 
 ## Archive and tag pages
 
-The archive and every tag get 20 posts per page: the first page is `index.html` in their folder, the others are `2.html`, `3.html` … next to it. Their templates get `page` (the number), `posts` (the posts of this page) and `archive` (`archive.numberOfPages`, `archive.dirName`, `archive.postsOfPage(n)`). sprainNineteen links the pages below the list with `includes/pagination.html.twig`.
+The archive and every tag get 20 posts per page: the first page is `index.html` in their folder, the others are `2.html`, `3.html` … next to it. Their templates get `page` (the number), `posts` (the posts of this page) and `archive` (`archive.numberOfPages`, `archive.dirName`, `archive.postsOfPage(n)`). The included themes link the pages below the list with `includes/pagination.html.twig`.
 
 ## Preview images
 
@@ -147,7 +184,7 @@ title: My blog
 author: Jane Doe
 ```
 
-Posts with their own `author` keep it in the feed. Since many feed readers hide the author, a theme can put a line above each post's content with an optional template `feed-entry-intro.html.twig`. It gets `post`; write its links with `{{ baseUrl }}`, and output nothing for posts that need no line. sprainNineteen names the author of posts that have their own:
+Posts with their own `author` keep it in the feed. Since many feed readers hide the author, a theme can put a line above each post's content with an optional template `feed-entry-intro.html.twig`. It gets `post`; write its links with `{{ baseUrl }}`, and output nothing for posts that need no line. The included themes name the author of posts that have their own, for example:
 
 ```twig
 {% if post.author %}<p><em>By {{ post.author }}</em></p>{% endif %}

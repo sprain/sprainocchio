@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{# Address of this page: canonical link, and the skip link in base.html.twig #}
+{% set page_url = baseUrl ~ (page.slug ?: page.title|urlize) ~ '.html' %}
+
+{% block headertags %}
+    {% include 'includes/metaTags.html.twig' with {
+        meta_title: page.title,
+        meta_url: page_url,
+        meta_description: page.summary,
+        meta_image: page.image,
+        meta_author: page.author ?: theme.your_name
+    } %}
+    {% if page.slug == '404' %}<meta name="robots" content="noindex">{% endif %}
+{% endblock %}
+
+{% block content %}
+    <article>
+        {% include 'includes/authorNotice.html.twig' with {"item": page} %}
+        {{ page.content|raw }}
+    </article>
+{% endblock %}

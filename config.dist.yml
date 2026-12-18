@@ -1,4 +1,5 @@
-theme: sprainNineteen
+# A folder in themes/. Comes with sprainTwentySix and the older sprainNineteen
+theme: sprainTwentySix
 baseUrl: ~
 
 # Language of the pages, for <html lang> (e.g. de, fr, en)

@@ -1,0 +1,6 @@
+{# A quote: the text set large, below it who said it, linked to the source if there is one #}
+<figure class="quote">
+    <blockquote>{{ post.content|raw }}</blockquote>
+    <figcaption>{{ post.source }}{% if post.sourceUrl %} (<a href="{{ post.sourceUrl }}">source</a>){% endif %}</figcaption>
+</figure>
+{% if post.description %}{{ post.description|raw }}{% endif %}
