@@ -5,7 +5,7 @@ namespace Sprainocchio\ShareImage;
 use Sprainocchio\Post\Post;
 use Twig\Environment;
 
-// Draws a 1200 × 630 PNG for link previews (og:image) of a post: an optional label at the top,
+// Draws a 1200 × 630 PNG for link previews (og:image) of a post or page: an optional label at the top,
 // the title in large type above a meta line at the bottom. Fonts, colours, background and the
 // texts (Twig templates) come from the theme's config.yml, section share_images. Needs GD with FreeType.
 class ShareImageRenderer
@@ -32,6 +32,8 @@ class ShareImageRenderer
         'label_size' => 26,
         'title' => '{{ post.title }}',
         'meta' => "{{ post.date|date('Y-m-d') }}",
+        // Pages have no date, so they get their own meta line: date(null) in Twig is today
+        'page_meta' => '',
         'label' => '',
     ];
 
@@ -68,13 +70,28 @@ class ShareImageRenderer
     // Path of the image relative to the public folder, e.g. share/201906/faire-preise.png
     public static function getPath(Post $post) : string
     {
-        return self::DIR . '/' . preg_replace('~\.html$~', '.png', str_replace(DIRECTORY_SEPARATOR, '/', $post->getFilename()));
+        return self::toPath($post->getFilename());
     }
 
     // Draws the image into the public folder and returns its path relative to it
     public function render(Post $post) : string
     {
-        $path = self::getPath($post);
+        return $this->renderTo(self::getPath($post), $post, $this->config['meta']);
+    }
+
+    // The same for a page saved as $filename, e.g. about.html → share/about.png. The templates get the page as post
+    public function renderPage(Post $page, string $filename) : string
+    {
+        return $this->renderTo(self::toPath($filename), $page, $this->config['page_meta']);
+    }
+
+    protected static function toPath(string $filename) : string
+    {
+        return self::DIR . '/' . preg_replace('~\.html$~', '.png', str_replace(DIRECTORY_SEPARATOR, '/', $filename));
+    }
+
+    protected function renderTo(string $path, Post $post, string $metaTemplate) : string
+    {
         $file = rtrim($this->publicPath, '/') . '/' . $path;
         if (!is_dir(dirname($file))) {
             mkdir(dirname($file), 0777, true);
@@ -85,7 +102,7 @@ class ShareImageRenderer
         $width = self::WIDTH - 2 * $c['padding'];
 
         $label = $this->text($c['label'], $post);
-        $meta = $this->text($c['meta'], $post);
+        $meta = $this->text($metaTemplate, $post);
         $title = $this->text($c['title'], $post);
 
         $top = $c['padding'];

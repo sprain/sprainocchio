@@ -236,6 +236,7 @@ class BuildTest extends BuildTestCase
         copy(dirname(__DIR__) . '/ShareImage/fixtures/inter.ttf', $theme . '/inter.ttf');
         file_put_contents($theme . '/config.yml', "\nshare_images:\n  font: inter.ttf\n  label: '{{ post.author }}'\n", FILE_APPEND);
         $this->writePost('bild.md', "date: 2019-05-01\nimage: https://example.com/own.jpg\n+++\n# Mit Bild\n\nText.");
+        file_put_contents($this->project . '/pages/foto.md', "image: https://example.com/page.jpg\n+++\n# Mit Foto\n\nText.");
 
         [$exitCode, $output] = $this->build();
         $this->assertSame(0, $exitCode, $output);
@@ -245,6 +246,14 @@ class BuildTest extends BuildTestCase
             '<meta property="og:image" content="https://example.com/blog/share/201906/faire-preise.png">',
             file_get_contents($this->project . '/public/201906/faire-preise.html')
         );
+
+        // Pages get one too, without the date of the day in it; those with their own image keep it
+        $this->assertSame([1200, 630], array_slice(getimagesize($this->project . '/public/share/ueber.png'), 0, 2));
+        $page = file_get_contents($this->project . '/public/ueber.html');
+        $this->assertStringContainsString('<meta property="og:image" content="https://example.com/blog/share/ueber.png">', $page);
+        $this->assertStringContainsString('<meta property="og:url" content="https://example.com/blog/ueber.html">', $page);
+        $this->assertFileDoesNotExist($this->project . '/public/share/mit-foto.png');
+        $this->assertStringContainsString('content="https://example.com/page.jpg"', file_get_contents($this->project . '/public/mit-foto.html'));
 
         // A post with its own image keeps it
         $this->assertFileDoesNotExist($this->project . '/public/share/201905/mit-bild.png');

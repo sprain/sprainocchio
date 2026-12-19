@@ -8,7 +8,8 @@
         meta_title: page.title,
         meta_url: page_url,
         meta_description: page.summary,
-        meta_image: page.image,
+        meta_image: page.image ?: (page.shareImage ? baseUrl ~ page.shareImage : null),
+        meta_image_generated: not page.image and page.shareImage,
         meta_author: page.author ?: theme.your_name
     } %}
     {% if page.slug == '404' %}<meta name="robots" content="noindex">{% endif %}

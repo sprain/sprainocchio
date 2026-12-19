@@ -151,7 +151,7 @@ The archive and every tag get 20 posts per page: the first page is `index.html` 
 
 ## Preview images
 
-Link previews on LinkedIn, Mastodon, messengers and the like show a post's `image`. For posts without one, sprainocchio can draw a 1200 × 630 PNG with the title. Configure it in your theme's `config.yml` (paths are relative to the theme; keep the fonts outside `public_dirs`):
+Link previews on LinkedIn, Mastodon, messengers and the like show the `image` of a post or page. For those without one, sprainocchio can draw a 1200 × 630 PNG with the title. Configure it in your theme's `config.yml` (paths are relative to the theme; keep the fonts outside `public_dirs`):
 
 ```yaml
 share_images:
@@ -163,10 +163,13 @@ share_images:
   label_color: '#4a2fd6'
   title: '{{ post.title }}'             # Twig, with post and the theme's globals
   meta: "{{ post.date|date('j F Y') }}"
+  page_meta: 'My blog'                  # the same line on pages, which have no date; default empty
   label: '{% if post.author %}By {{ post.author }}{% endif %}'
 ```
 
-The images land in `public/share/` and templates get their path as `post.shareImage`:
+`title` and `label` also apply to pages from `pages/`, which they get as `post`.
+
+The images land in `public/share/` and templates get their path as `post.shareImage` (`page.shareImage` in `page.html.twig`):
 
 ```twig
 {% set image = post.image ?: (post.shareImage ? baseUrl ~ post.shareImage : null) %}
