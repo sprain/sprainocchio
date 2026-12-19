@@ -35,6 +35,24 @@ class ShareImageRendererTest extends TestCase
         $this->assertSame('image/png', $size['mime']);
     }
 
+    // Twig's date filter turns a missing date into today, so the image would change with every build
+    public function testPagesUseTheirOwnMetaLine() : void
+    {
+        $page = (new Post())->setTitle('Über mich');
+        $meta = "{% if post.date is null %}{{ 'now'|date('Y-m-d H:i:s.u') }}{% endif %}";
+
+        $path = $this->renderer(['meta' => $meta])->renderPage($page, 'about.html');
+        $this->assertSame('share/about.png', $path);
+        $this->assertSame([1200, 630], array_slice(getimagesize($this->public . '/' . $path), 0, 2));
+        $withoutMeta = file_get_contents($this->public . '/' . $path);
+
+        $this->renderer()->renderPage($page, 'about.html');
+        $this->assertSame($withoutMeta, file_get_contents($this->public . '/' . $path), 'meta must not appear on pages');
+
+        $this->renderer(['page_meta' => 'Testblog'])->renderPage($page, 'about.html');
+        $this->assertNotSame($withoutMeta, file_get_contents($this->public . '/' . $path));
+    }
+
     public function testDrawsTextInConfiguredColours() : void
     {
         $file = $this->public . '/' . $this->renderer(['background' => '#000', 'color' => '#ff0000'])->render($this->post('Faire Preise'));

@@ -4,6 +4,16 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.16.0 – 2026-12-19
+
+### Added
+- Preview images for pages ([#47](https://github.com/sprain/sprainocchio/issues/47)). With `share_images` in the theme's `config.yml`, pages from `pages/` without their own `image` get one in `public/share/<slug>.png`, like posts. Templates get its path as `page.shareImage`.
+- `page_meta` in `share_images`: the line at the bottom of a page's preview image (default empty). Pages have no date, so they don't use `meta`.
+- Both bundled themes use the images for pages. sprainNineteen now gives pages the other link preview tags too.
+
+### Upgrading
+- In your own theme, use `page.shareImage` in `page.html.twig` as you use `post.shareImage` in `single.html.twig`. `title` and `label` now also get pages as `post`.
+
 ## 0.15.0 – 2026-12-18
 
 ### Added

@@ -3,6 +3,13 @@
 {% block headertags %}
     <title>{{ page.title }}</title>
     <meta name="description" content="{{ page.summary }}">
+
+    <meta property="og:title" content="{{ page.title }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ baseUrl }}{{ page.slug ?: page.title|urlize }}.html">
+    {% if page.summary %}<meta property="og:description" content="{{ page.summary }}">{% endif %}
+    {% set share_image = page.image ?: (page.shareImage ? baseUrl ~ page.shareImage : null) %}
+    {% if share_image %}<meta property="og:image" content="{{ share_image }}">{% endif %}
 {% endblock %}
 
 {% block content %}

@@ -158,7 +158,8 @@ $container['pageBuilder'] = function($c) use ($projectRoot) {
         new PostFinder(new Finder(), $projectRoot . '/pages'),
         $c['postCreator'],
         $c['twig'],
-        $c['blogConfig']['publicPath']
+        $c['blogConfig']['publicPath'],
+        $c['shareImageRenderer']
     );
 };
 

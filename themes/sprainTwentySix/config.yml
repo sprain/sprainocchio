@@ -29,7 +29,7 @@ template:
 responsive_images:
   sizes: '(min-width: 44rem) 40rem, (min-width: 37.5rem) calc(100vw - 4rem), calc(100vw - 2.5rem)'
 
-# A preview image with the title for every post without its own image, drawn by the engine. Needs PHP's GD
+# A preview image with the title for every post and page without its own image, drawn by the engine. Needs PHP's GD
 # extension with FreeType and a baseUrl in your blog's config.yml; remove the # to turn it on
 # share_images:
 #   font: share/bricolage-grotesque-750.ttf

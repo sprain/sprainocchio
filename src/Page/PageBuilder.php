@@ -4,6 +4,7 @@ namespace Sprainocchio\Page;
 
 use Sprainocchio\Post\PostCreator;
 use Sprainocchio\Post\PostFinder;
+use Sprainocchio\ShareImage\ShareImageRenderer;
 use Sprainocchio\Util\Urlizer;
 use Twig\Environment;
 
@@ -17,7 +18,8 @@ class PageBuilder
         protected PostFinder $pageFinder,
         protected PostCreator $postCreator,
         protected Environment $twig,
-        protected string $targetDir
+        protected string $targetDir,
+        protected ?ShareImageRenderer $shareImageRenderer = null
     ) {
     }
 
@@ -37,6 +39,11 @@ class PageBuilder
                 ));
             }
             $sourceFiles[$filename] = $file->getRelativePathname();
+
+            // Pages with their own image keep it as preview
+            if (null !== $this->shareImageRenderer && null === $page->getImage()) {
+                $page->setShareImage($this->shareImageRenderer->renderPage($page, $filename));
+            }
 
             file_put_contents(
                 $this->targetDir . DIRECTORY_SEPARATOR . $filename,
