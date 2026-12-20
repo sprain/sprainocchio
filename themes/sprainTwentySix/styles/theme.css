@@ -613,6 +613,18 @@ article {
 #content p.list-item > a:hover {
 	color: var(--accent);
 }
+/* Front page: what the post is about, below its title; long first paragraphs end after three lines */
+#content .list-summary {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+	overflow: hidden;
+	margin-top: 0.35rem;
+	font-size: 0.95rem;
+	line-height: 1.5;
+	color: var(--text-soft);
+}
 #content .badge {
 	display: inline-block;
 	margin-left: 0.4rem;

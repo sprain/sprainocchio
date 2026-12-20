@@ -118,6 +118,17 @@ responsive_images:
 
 This needs PHP's GD extension; without it, the images stay as they are.
 
+## Summaries
+
+On the front page, the list below the newest article shows a line or two about each post: the `summary` from its header, or its first paragraph if there is none. The same text is used for link previews, search results and the feed.
+
+```
+date: 2026-12-20
+summary: A short text that says what the post is about.
++++
+# Title
+```
+
 ## Escaping
 
 Templates are autoescaped, but only where HTML needs it: `<`, `"` and an `&` that could start a character reference become entities, everything else (`'`, `>`, `«»`, umlauts) stays as written. Link previews then show `It's Love > Money` instead of `It&#039;s Love &gt; Money`. Quote attributes with double quotes (`content="{{ post.title }}"`), and don't add `|e`: autoescaping already covers it.

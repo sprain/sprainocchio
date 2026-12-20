@@ -4,6 +4,14 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.17.0 – 2026-12-20
+
+### Added
+- Both bundled themes show what a post is about in the list on the front page: its `summary`, or its first paragraph, below the title, cut after three lines. Quotes in sprainTwentySix already show their first words and stay as they are. The archive and tag pages remain a plain list of titles.
+
+### Upgrading
+- Nothing to do. If a first paragraph doesn't work as a teaser, write a `summary: …` in the header of that post.
+
 ## 0.16.0 – 2026-12-19
 
 ### Added
