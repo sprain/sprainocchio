@@ -36,7 +36,7 @@
             <section class="post-list" aria-labelledby="more">
                 <h2 class="list-heading" id="more">More posts</h2>
                 {% for post in others %}
-                    {% include 'includes/listItem.html.twig' with {"post": post} %}
+                    {% include 'includes/listItem.html.twig' with {"post": post, "show_summary": true} %}
                 {% endfor %}
             </section>
         {% endif %}

@@ -12,6 +12,7 @@ class SprainTwentySixTest extends BuildTestCase
 
         // 21 more posts: front page, archive and tag page "Serie" get a second page (20 posts per page)
         $this->writePost('photo.md', "date: 2017-05-01\nslug: photo\n+++\n# Photo\n\n![A photo](media/image.png)");
+        $this->writePost('summary.md', "date: 2019-02-01\nslug: summary\nsummary: From the header <b>\n+++\n# Summary\n\nFirst paragraph.");
         for ($i = 1; $i <= 21; $i++) {
             $this->writePost("serie-$i.md", sprintf("tags: [Serie]\ndate: 2018-01-%02d\nslug: serie-%d\n+++\n# Serie %d\n\nText.", $i, $i, $i));
         }
@@ -67,6 +68,16 @@ class SprainTwentySixTest extends BuildTestCase
         $this->assertStringContainsString('201801/serie-1.html', $second);
     }
 
+    public function testFrontPageListSaysWhatPostsAreAbout() : void
+    {
+        $front = $this->read('index.html');
+        $this->assertStringContainsString('<span class="list-summary">From the header &lt;b></span>', $front, 'The summary, escaped');
+        $this->assertStringContainsString('<span class="list-summary">A short note.</span>', $front, 'The note of a link');
+        $this->assertStringNotContainsString('<span class="list-summary">The most dangerous phrase.', $front, 'Quotes already show their first words');
+        $this->assertStringNotContainsString('list-summary', $this->read('archive/index.html'));
+        $this->assertStringNotContainsString('<span class="list-summary"></span>', $front . $this->read('2.html'));
+    }
+
     public function testArchiveGroupsByYearAndCanBeSearched() : void
     {
         $archive = $this->read('archive/index.html');
@@ -74,7 +85,7 @@ class SprainTwentySixTest extends BuildTestCase
         $this->assertStringContainsString('<h2 id="year-2018">2018</h2>', $archive);
         $this->assertStringContainsString('aria-label="Page 2: 2018 to 2017">2018–2017</a>', $archive);
 
-        $this->assertSame(26, substr_count($archive, 'data-search="'), 'Every post can be found, also those on later pages');
+        $this->assertSame(27, substr_count($archive, 'data-search="'), 'Every post can be found, also those on later pages');
         $this->assertStringNotContainsString('data-search="', $this->read('archive/2.html'));
     }
 

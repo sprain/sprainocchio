@@ -156,6 +156,17 @@ article {
 	font-size: 0.875rem;
 	color: rgba(0,0,0,0.6);
 }
+/* Front page: what the post is about; long first paragraphs end after three lines */
+.post-summary {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+	overflow: hidden;
+	margin-top: 0.25rem;
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
 .post-type {
 	margin-left: 0.25rem;
 	font-size: 0.75rem;
