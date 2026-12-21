@@ -97,6 +97,39 @@ class PostCreatorTest extends TestCase
         $this->assertStringContainsString('C+++ is not a language.', $post->getContent());
     }
 
+    public function testReadsUpdatedDate() : void
+    {
+        $post = $this->createPost("date: 2026-11-01\nupdated: 2026-12-10\n+++\n# Title\n\nText.");
+
+        $this->assertSame('2026-11-01', $post->getDate()->format('Y-m-d'));
+        $this->assertSame('2026-12-10', $post->getUpdated()->format('Y-m-d'));
+        $this->assertSame('2026-12-10', $post->getLastModified()->format('Y-m-d'));
+    }
+
+    public function testUpdatedIsOptional() : void
+    {
+        $post = $this->createPost("date: 2026-11-01\n+++\n# Title\n\nText.");
+
+        $this->assertNull($post->getUpdated());
+        $this->assertSame('2026-11-01', $post->getLastModified()->format('Y-m-d'));
+    }
+
+    public function testRejectsUpdatedBeforeDate() : void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('post.md was updated (2026-10-01) before it was published (2026-11-01)');
+
+        $this->createPost("date: 2026-11-01\nupdated: 2026-10-01\n+++\n# Title");
+    }
+
+    public function testRejectsUpdatedThatIsNoDate() : void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('post.md has an "updated" that is not a date');
+
+        $this->createPost("date: 2026-11-01\nupdated: gestern\n+++\n# Title");
+    }
+
     public function testRequiresDate() : void
     {
         $this->expectException(\RuntimeException::class);

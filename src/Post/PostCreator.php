@@ -41,7 +41,8 @@ class PostCreator
             ->setSourceUrl($this->getStringMetaValue('source_url'))
             ->setUrl($url)
             ->setDescription($this->getDescription())
-            ->setDate($this->getDate($requireDate))
+            ->setDate($date = $this->getDate($requireDate))
+            ->setUpdated($this->getUpdated($date))
             ->setTitle($this->getTitle($type, $source, $url))
             ->setSlug($this->getSlug($type, $source))
             ->setAuthor($this->getMetaValue('author'))
@@ -198,6 +199,35 @@ class PostCreator
         }
 
         return (new \DateTime())->setTimestamp($unixTimestamp);
+    }
+
+    // Optional; only the publishing date goes into the URL, so a later change keeps the address
+    protected function getUpdated(?\DateTime $date) : ?\DateTime
+    {
+        $unixTimestamp = $this->getMetaValue('updated');
+
+        if (null === $unixTimestamp) {
+            return null;
+        }
+
+        if (!is_int($unixTimestamp)) {
+            throw new \RuntimeException(sprintf(
+                'Post %s has an "updated" that is not a date; write it as "updated: YYYY-MM-DD"',
+                $this->file->getRelativePathname()
+            ));
+        }
+
+        $updated = (new \DateTime())->setTimestamp($unixTimestamp);
+        if (null !== $date && $updated < $date) {
+            throw new \RuntimeException(sprintf(
+                'Post %s was updated (%s) before it was published (%s)',
+                $this->file->getRelativePathname(),
+                $updated->format('Y-m-d'),
+                $date->format('Y-m-d')
+            ));
+        }
+
+        return $updated;
     }
 
     protected function getTags() : array

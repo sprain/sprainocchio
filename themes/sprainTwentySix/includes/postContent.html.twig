@@ -1,6 +1,7 @@
 <article class="post-{{ post.type }}">
     <p class="post-meta">
         <time datetime="{{ post.date|date('Y-m-d') }}">{{ post.date|date('j F Y') }}</time>
+        {% if post.updated %}<span class="updated">updated <time datetime="{{ post.updated|date('Y-m-d') }}">{{ post.updated|date('j F Y') }}</time></span>{% endif %}
         {% if post.tags|length %}
             <span class="tags">
                 {% for tag in post.tags %}

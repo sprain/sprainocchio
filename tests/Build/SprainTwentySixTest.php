@@ -11,7 +11,7 @@ class SprainTwentySixTest extends BuildTestCase
         parent::setUp();
 
         // 21 more posts: front page, archive and tag page "Serie" get a second page (20 posts per page)
-        $this->writePost('photo.md', "date: 2017-05-01\nslug: photo\n+++\n# Photo\n\n![A photo](media/image.png)");
+        $this->writePost('photo.md', "date: 2017-05-01\nupdated: 2026-12-21\nslug: photo\n+++\n# Photo\n\n![A photo](media/image.png)");
         $this->writePost('summary.md', "date: 2019-02-01\nslug: summary\nsummary: From the header <b>\n+++\n# Summary\n\nFirst paragraph.");
         for ($i = 1; $i <= 21; $i++) {
             $this->writePost("serie-$i.md", sprintf("tags: [Serie]\ndate: 2018-01-%02d\nslug: serie-%d\n+++\n# Serie %d\n\nText.", $i, $i, $i));
@@ -92,6 +92,14 @@ class SprainTwentySixTest extends BuildTestCase
     public function testLinkPreviewsHaveTheFullAddressOfTheImage() : void
     {
         $this->assertStringContainsString('<meta property="og:image" content="https://example.com/blog/media/image.png">', $this->read('201705/photo.html'));
+    }
+
+    public function testShowsLaterChange() : void
+    {
+        $html = $this->read('201705/photo.html');
+        $this->assertStringContainsString('updated <time datetime="2026-12-21">21 December 2026</time>', $html);
+        $this->assertStringContainsString('<meta property="article:modified_time" content="2026-12-21">', $html);
+        $this->assertStringNotContainsString('updated', $this->read('201902/summary.html'));
     }
 
     public function testNamesOtherAuthors() : void

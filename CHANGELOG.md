@@ -4,6 +4,16 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.18.0 – 2026-12-21
+
+### Added
+- Optional header field `updated: YYYY-MM-DD` for posts changed after publishing ([#57](https://github.com/sprain/sprainocchio/issues/57)). The sitemap gives it as `lastmod`, the feed as the entry's `<updated>`, and the feed's own `<updated>` is the newest change of any entry. Templates get `post.updated` and `post.lastModified` (updated, else date). The URL still comes from `date` alone.
+- Both bundled themes show the day next to the date; sprainTwentySix also writes `article:modified_time` (`meta_modified` in `includes/metaTags.html.twig`).
+- The build stops with a clear message if `updated` is not a date or lies before `date`.
+
+### Upgrading
+- Nothing to do. Own themes can show `post.updated` where they show `post.date`.
+
 ## 0.17.0 – 2026-12-20
 
 ### Added

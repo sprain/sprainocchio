@@ -18,6 +18,9 @@ class Post
 
     protected ?\DateTime $date = null;
 
+    // Day of the last change worth telling readers about (header field updated), if any
+    protected ?\DateTime $updated = null;
+
     protected ?string $title = null;
 
     protected ?string $slug = null;
@@ -60,6 +63,24 @@ class Post
         $this->date = $date;
 
         return $this;
+    }
+
+    public function getUpdated() : ?\DateTime
+    {
+        return $this->updated;
+    }
+
+    public function setUpdated(?\DateTime $updated) : self
+    {
+        $this->updated = $updated;
+
+        return $this;
+    }
+
+    // For sitemap and feed: the day of the last change, else the publishing date
+    public function getLastModified() : ?\DateTime
+    {
+        return $this->updated ?? $this->date;
     }
 
     public function getTitle() : ?string

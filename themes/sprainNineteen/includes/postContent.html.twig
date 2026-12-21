@@ -1,6 +1,7 @@
 <article class="post-{{ post.type }}">
     <p>
         <time datetime="{{ post.date|date('Y-m-d') }}">{{ post.date|date('d. F Y') }}</time>
+        {% if post.updated %} (updated <time datetime="{{ post.updated|date('Y-m-d') }}">{{ post.updated|date('d. F Y') }}</time>){% endif %}
         {% if post.author %} | by {{ post.author }}{% endif %}
         {% if post.tags|length %} |
             <span id="tags">
