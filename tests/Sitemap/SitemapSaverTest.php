@@ -63,6 +63,21 @@ class SitemapSaverTest extends TestCase
         ], $urls);
     }
 
+    public function testUsesUpdatedDateAsLastmod() : void
+    {
+        $post = (new Post())
+            ->setDate(new \DateTime('2019-06-17', new \DateTimeZone('UTC')))
+            ->setUpdated(new \DateTime('2026-12-21', new \DateTimeZone('UTC')))
+            ->setTitle('Faire Preise');
+
+        (new SitemapSaver($this->dir, 'https://example.com/blog/'))->save([$post]);
+
+        $this->assertStringContainsString(
+            '<loc>https://example.com/blog/201906/faire-preise.html</loc><lastmod>2026-12-21</lastmod>',
+            preg_replace('~>\s+<~', '><', file_get_contents($this->dir . '/sitemap.xml'))
+        );
+    }
+
     protected function write(string $path, string $content) : void
     {
         $file = $this->dir . '/' . $path;

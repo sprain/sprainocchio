@@ -12,6 +12,7 @@
         meta_image: post.image ?: (post.shareImage ? baseUrl ~ post.shareImage : null),
         meta_image_generated: not post.image and post.shareImage,
         meta_published: post.date,
+        meta_modified: post.updated,
         meta_author: (post.author ?: theme.your_name) ~ (post.meta.coauthor is defined ? ', ' ~ post.meta.coauthor : '')
     } %}
 {% endblock %}

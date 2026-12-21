@@ -17,14 +17,14 @@ class SitemapSaver
     }
 
     /**
-     * @param Post[] $posts give their date as lastmod
+     * @param Post[] $posts give their last change (updated, else date) as lastmod
      * @param array<string, string> $redirects old path => new path; the old paths are left out
      */
     public function save(array $posts = [], array $redirects = []) : void
     {
         $dates = [];
         foreach ($posts as $post) {
-            $dates[str_replace(DIRECTORY_SEPARATOR, '/', $post->getFilename())] = $post->getDate();
+            $dates[str_replace(DIRECTORY_SEPARATOR, '/', $post->getFilename())] = $post->getLastModified();
         }
 
         $skip = array_flip(array_map(fn($path) => ltrim($path, '/'), array_keys($redirects)));

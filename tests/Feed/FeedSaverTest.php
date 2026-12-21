@@ -53,6 +53,20 @@ class FeedSaverTest extends TestCase
         $this->assertCount(0, $first->contributor);
     }
 
+    public function testUsesUpdatedDate() : void
+    {
+        (new FeedSaver($this->dir, 'https://example.com/', 'Blog', 'Manuel'))->save([
+            $this->post('2026-12-01', 'Neu', null, []),
+            $this->post('2026-11-01', 'Mit Nachtrag', null, [])->setUpdated(new \DateTime('2026-12-10', new \DateTimeZone('UTC'))),
+        ]);
+
+        $xml = simplexml_load_file($this->dir . '/feed.xml');
+        $this->assertSame('2026-12-10T00:00:00+00:00', (string) $xml->updated);
+        $this->assertSame('2026-12-01T00:00:00+00:00', (string) $xml->entry[0]->updated);
+        $this->assertSame('2026-11-01T00:00:00+00:00', (string) $xml->entry[1]->published);
+        $this->assertSame('2026-12-10T00:00:00+00:00', (string) $xml->entry[1]->updated);
+    }
+
     public function testKeepsOnlyNewestPosts() : void
     {
         $posts = [];

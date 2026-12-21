@@ -50,7 +50,9 @@ class FeedSaver
 
         $this->addText($feed, 'id', $this->baseUrl);
         $this->addText($feed, 'title', $this->title);
-        $this->addText($feed, 'updated', ($posts ? $posts[0]->getDate() : new \DateTime())->format(DATE_ATOM));
+        // The newest change of any entry, which can be an older post with an addition
+        $lastModified = $posts ? max(array_map(fn(Post $post) => $post->getLastModified(), $posts)) : new \DateTime();
+        $this->addText($feed, 'updated', $lastModified->format(DATE_ATOM));
         $this->addLink($feed, $this->baseUrl, 'alternate', 'text/html');
         $this->addLink($feed, $this->baseUrl . self::FILENAME, 'self', 'application/atom+xml');
         if (null !== $this->author) {
@@ -65,7 +67,7 @@ class FeedSaver
             $this->addText($entry, 'title', $post->getTitle() ?? '');
             $this->addLink($entry, $url, 'alternate', 'text/html');
             $this->addText($entry, 'published', $post->getDate()->format(DATE_ATOM));
-            $this->addText($entry, 'updated', $post->getDate()->format(DATE_ATOM));
+            $this->addText($entry, 'updated', $post->getLastModified()->format(DATE_ATOM));
 
             // Atom requires an author for every entry unless the feed has one
             $author = $post->getAuthor() ?? $this->author;

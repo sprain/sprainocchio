@@ -129,6 +129,18 @@ summary: A short text that says what the post is about.
 # Title
 ```
 
+## Later changes
+
+When you add something to a post after publishing it, write the day into its header as `updated`:
+
+```
+date: 2026-11-01
+updated: 2026-12-10
++++
+```
+
+The sitemap (`lastmod`) and the feed (`<updated>`) then tell search engines and feed readers that the post changed, and both bundled themes show the day next to the date. The address of the post keeps coming from `date`. Templates get `post.updated`.
+
 ## Escaping
 
 Templates are autoescaped, but only where HTML needs it: `<`, `"` and an `&` that could start a character reference become entities, everything else (`'`, `>`, `«»`, umlauts) stays as written. Link previews then show `It's Love > Money` instead of `It&#039;s Love &gt; Money`. Quote attributes with double quotes (`content="{{ post.title }}"`), and don't add `|e`: autoescaping already covers it.
