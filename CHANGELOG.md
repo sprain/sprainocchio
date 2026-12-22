@@ -4,6 +4,14 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.18.1 – 2026-12-22
+
+### Security
+- Require Twig 3.32.1 or newer ([#81](https://github.com/sprain/sprainocchio/issues/81)). It fixes four advisories from 21 December 2026: CVE-2026-156285 and CVE-2026-156286 (autoescape strategy ignored in embed blocks and macros), CVE-2026-156287 and CVE-2026-156288 (sandbox bypasses). sprainocchio doesn't use Twig's sandbox, but themes are Twig templates, so the constraint keeps every blog on a fixed version.
+
+### Upgrading
+- Run `composer update sprain/sprainocchio twig/twig`.
+
 ## 0.18.0 – 2026-12-21
 
 ### Added
