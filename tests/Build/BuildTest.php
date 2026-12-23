@@ -210,6 +210,30 @@ class BuildTest extends BuildTestCase
         $this->assertStringContainsString('would both be saved as 201906/faire-preise.html', $output);
     }
 
+    public function testFeedHasLanguageDescriptionAndIcon() : void
+    {
+        file_put_contents($this->project . '/static/icon-192.png', 'png');
+        file_put_contents($this->project . '/config.yml', "\ndescription: Ein Testblog\nicon: icon-192.png\n", FILE_APPEND);
+
+        [$exitCode, $output] = $this->build();
+
+        $this->assertSame(0, $exitCode, $output);
+        $feed = file_get_contents($this->project . '/public/feed.xml');
+        $this->assertStringContainsString('xml:lang="de"', $feed);
+        $this->assertStringContainsString('<subtitle>Ein Testblog</subtitle>', $feed);
+        $this->assertStringContainsString('<icon>https://example.com/blog/icon-192.png</icon>', $feed);
+    }
+
+    public function testFailsOnMissingIcon() : void
+    {
+        file_put_contents($this->project . '/config.yml', "\nicon: nowhere.png\n", FILE_APPEND);
+
+        [$exitCode, $output] = $this->build();
+
+        $this->assertNotSame(0, $exitCode);
+        $this->assertStringContainsString('The icon "nowhere.png" in config.yml is not in static/.', $output);
+    }
+
     public function testBuildsWithoutPagesFolder() : void
     {
         $this->removeDirectory($this->project . '/pages');

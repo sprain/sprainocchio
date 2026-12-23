@@ -8,3 +8,7 @@ language: en
 # Title and default author of the Atom feed (public/feed.xml)
 title: My blog
 author: ~
+
+# Optional: a line about the blog and a square icon from static/, shown by feed readers
+description: ~
+icon: ~

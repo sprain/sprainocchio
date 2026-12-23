@@ -17,7 +17,10 @@ class FeedSaver
         protected string $title,
         protected ?string $author = null,
         protected int $limit = 20,
-        protected ?Environment $twig = null
+        protected ?Environment $twig = null,
+        protected ?string $language = null,
+        protected ?string $description = null,
+        protected ?string $icon = null
     ) {
     }
 
@@ -47,14 +50,26 @@ class FeedSaver
         $feed = $doc->appendChild($doc->createElementNS('http://www.w3.org/2005/Atom', 'feed'));
         // Relative links and images in post content resolve against the blog, as they do on its pages
         $feed->setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:base', $this->baseUrl);
+        // Feed readers otherwise guess the language, which affects hyphenation, translation and screen readers
+        if (null !== $this->language && '' !== $this->language) {
+            $feed->setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:lang', $this->language);
+        }
 
         $this->addText($feed, 'id', $this->baseUrl);
         $this->addText($feed, 'title', $this->title);
+        // Shown by feed readers when someone subscribes, next to the title
+        if (null !== $this->description && '' !== $this->description) {
+            $this->addText($feed, 'subtitle', $this->description);
+        }
         // The newest change of any entry, which can be an older post with an addition
         $lastModified = $posts ? max(array_map(fn(Post $post) => $post->getLastModified(), $posts)) : new \DateTime();
         $this->addText($feed, 'updated', $lastModified->format(DATE_ATOM));
         $this->addLink($feed, $this->baseUrl, 'alternate', 'text/html');
         $this->addLink($feed, $this->baseUrl . self::FILENAME, 'self', 'application/atom+xml');
+        // Makes the blog recognisable in a list of subscriptions
+        if (null !== $this->icon) {
+            $this->addText($feed, 'icon', $this->icon);
+        }
         if (null !== $this->author) {
             $this->addText($this->addElement($feed, 'author'), 'name', $this->author);
         }

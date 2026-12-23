@@ -203,12 +203,16 @@ This needs PHP's GD extension with FreeType.
 
 ## Feed
 
-Every build writes an Atom feed of the 20 newest posts to `public/feed.xml`. Set its title and the default author in `config.yml`:
+Every build writes an Atom feed of the 20 newest posts to `public/feed.xml`. Set its title and the default author in `config.yml`, and optionally a line about the blog and an icon from `static/`, which feed readers show in the list of subscriptions:
 
 ```yaml
 title: My blog
 author: Jane Doe
+description: Notes on the web and on life   # optional, <subtitle>
+icon: icon-192.png                          # optional, a square image in static/
 ```
+
+The feed also states the blog's `language` (`xml:lang`). If `icon` names a file that isn't in `static/`, the build stops.
 
 Posts with their own `author` keep it in the feed. Since many feed readers hide the author, a theme can put a line above each post's content with an optional template `feed-entry-intro.html.twig`. It gets `post`; write its links with `{{ baseUrl }}`, and output nothing for posts that need no line. The included themes name the author of posts that have their own, for example:
 
