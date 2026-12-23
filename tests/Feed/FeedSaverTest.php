@@ -91,6 +91,33 @@ class FeedSaverTest extends TestCase
         $this->assertSame('Text von Experiment', (string) $xml->entry[0]->summary);
     }
 
+    public function testDescribesFeedWithLanguageSubtitleAndIcon() : void
+    {
+        (new FeedSaver(
+            $this->dir, 'https://example.com/', 'Blog', 'Manuel',
+            language: 'de', description: 'Über das Internet & das Leben', icon: 'https://example.com/icon-192.png'
+        ))->save([$this->post('2026-10-23', 'Experiment', null, [])]);
+
+        $content = file_get_contents($this->dir . '/feed.xml');
+        $this->assertStringContainsString('xml:lang="de"', $content);
+
+        $xml = simplexml_load_string($content);
+        $this->assertSame('Über das Internet & das Leben', (string) $xml->subtitle);
+        $this->assertSame('https://example.com/icon-192.png', (string) $xml->icon);
+    }
+
+    public function testLeavesOutLanguageSubtitleAndIconWhenUnset() : void
+    {
+        (new FeedSaver($this->dir, 'https://example.com/', 'Blog', 'Manuel'))->save([$this->post('2026-10-23', 'Experiment', null, [])]);
+
+        $content = file_get_contents($this->dir . '/feed.xml');
+        $this->assertStringNotContainsString('xml:lang', $content);
+
+        $xml = simplexml_load_string($content);
+        $this->assertCount(0, $xml->subtitle);
+        $this->assertCount(0, $xml->icon);
+    }
+
     public function testThemeNeedsNoIntro() : void
     {
         $this->saveWithTemplates([]);

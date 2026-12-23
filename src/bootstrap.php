@@ -49,6 +49,8 @@ $container['blogConfig'] = function($c) use ($projectRoot) {
     $blogConfig['title'] ??= 'Blog';
     $blogConfig['author'] ??= null;
     $blogConfig['language'] ??= 'en';
+    $blogConfig['description'] ??= null;
+    $blogConfig['icon'] ??= null;
 
     if (!isset($blogConfig['baseUrl']) || null == $blogConfig['baseUrl']) {
         $blogConfig['baseUrl'] = $blogConfig['publicPath'];
@@ -176,8 +178,26 @@ $container['feedSaver'] = function($c) {
         $c['blogConfig']['baseUrl'],
         $c['blogConfig']['title'],
         $c['blogConfig']['author'],
-        twig: $c['twig']
+        twig: $c['twig'],
+        language: $c['blogConfig']['language'],
+        description: $c['blogConfig']['description'],
+        icon: $c['feedIcon']
     );
+};
+
+// The feed's icon: a file below static/, as an absolute URL; a missing file stops the build, like a missing asset
+$container['feedIcon'] = function($c) {
+    $icon = $c['blogConfig']['icon'];
+    if (!is_string($icon) || '' === $icon) {
+        return null;
+    }
+
+    $icon = ltrim($icon, '/');
+    if (!is_file($c['blogConfig']['staticPath'] . '/' . $icon)) {
+        throw new \RuntimeException(sprintf('The icon "%s" in config.yml is not in static/.', $icon));
+    }
+
+    return $c['blogConfig']['baseUrl'] . $icon;
 };
 
 // A sitemap needs absolute URLs, so only when baseUrl is a web address

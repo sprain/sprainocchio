@@ -4,6 +4,15 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.19.0 – 2026-12-23
+
+### Added
+- The feed states the blog's `language` as `xml:lang`, so feed readers no longer guess it ([#60](https://github.com/sprain/sprainocchio/issues/60)).
+- Optional `description` and `icon` in `config.yml` become the feed's `<subtitle>` and `<icon>`, so feed readers show the blog with a line about it and its own image ([#83](https://github.com/sprain/sprainocchio/issues/83)). `icon` is a path below `static/`; the build stops if the file is missing.
+
+### Upgrading
+- Nothing to do. Add `description` and `icon` to `config.yml` if you want them.
+
 ## 0.18.1 – 2026-12-22
 
 ### Security
