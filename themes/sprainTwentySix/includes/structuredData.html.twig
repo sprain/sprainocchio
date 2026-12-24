@@ -1,0 +1,23 @@
+{#
+    Structured data (schema.org BlogPosting as JSON-LD) for a post: search engines read title, dates and author from it.
+    Expects: post, page_url, headline; optional: image (full address).
+    The author is post.author, else theme.your_name; a coauthor is named as a second author.
+    JSON_HEX_TAG writes < and > as \u003C and \u003E, so a title containing </script> can't end the block.
+#}
+{% set authors = post.author ? [post.author] : [theme.your_name|default(null)]|merge(post.meta.coauthor is defined ? [post.meta.coauthor] : []) %}
+{% set data = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    'headline': headline,
+    'url': page_url,
+    'mainEntityOfPage': page_url,
+    'datePublished': post.date|date('Y-m-d'),
+    'dateModified': post.lastModified|date('Y-m-d'),
+    'inLanguage': language,
+} %}
+{% if post.summary %}{% set data = data|merge({'description': post.summary}) %}{% endif %}
+{% set people = [] %}
+{% for name in authors|filter(name => name) %}{% set people = people|merge([{'@type': 'Person', 'name': name}]) %}{% endfor %}
+{% if people %}{% set data = data|merge({'author': people}) %}{% endif %}
+{% if image|default(null) %}{% set data = data|merge({'image': image}) %}{% endif %}
+<script type="application/ld+json">{{ data|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP') b-or constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES'))|raw }}</script>
