@@ -109,6 +109,42 @@ class SprainTwentySixTest extends BuildTestCase
         $this->assertStringContainsString('Written by Claude', $this->read('feed.xml'));
     }
 
+    public function testPostsHaveStructuredData() : void
+    {
+        $data = $this->structuredData('201705/photo.html');
+        $this->assertSame('BlogPosting', $data['@type']);
+        $this->assertSame('Photo', $data['headline']);
+        $this->assertSame('https://example.com/blog/201705/photo.html', $data['mainEntityOfPage']);
+        $this->assertSame('2017-05-01', $data['datePublished']);
+        $this->assertSame('2026-12-21', $data['dateModified']);
+        $this->assertSame('de', $data['inLanguage']);
+        $this->assertSame('https://example.com/blog/media/image.png', $data['image']);
+
+        $this->assertSame('2019-06-17', $this->structuredData('201906/faire-preise.html')['dateModified']);
+        $this->assertSame([['@type' => 'Person', 'name' => 'Claude']], $this->structuredData('201901/fuer-alle.html')['author']);
+        $this->assertStringNotContainsString('application/ld+json', $this->read('ueber.html'));
+    }
+
+    public function testStructuredDataSurvivesAnyTitle() : void
+    {
+        $this->writePost('tricky.md', "date: 2020-01-01\nslug: tricky\ncoauthor: Claude\ntitle: 'Say \"hi\" & </script><b>'\n+++\nText.");
+        [$exitCode, $output] = $this->build();
+        $this->assertSame(0, $exitCode, $output);
+
+        // structuredData() reads up to the first </script>: it only finds the whole title if the block escapes it
+        $data = $this->structuredData('202001/tricky.html');
+        $this->assertSame('Say "hi" & </script><b>', $data['headline']);
+        $this->assertSame('Claude', end($data['author'])['name']);
+        $this->assertCount(2, $data['author']);
+    }
+
+    protected function structuredData(string $file) : array
+    {
+        $this->assertSame(1, preg_match('~<script type="application/ld\+json">(.*?)</script>~s', $this->read($file), $match), "$file has one block");
+
+        return json_decode($match[1], true, 512, JSON_THROW_ON_ERROR);
+    }
+
     protected function read(string $file) : string
     {
         return file_get_contents($this->project . '/public/' . $file);

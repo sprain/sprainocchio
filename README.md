@@ -32,7 +32,7 @@ Instead of writing posts inside the sprainocchio folder, you can keep your blog 
 
 Two themes are included; choose one with `theme` in `config.yml`. Your name, photo and description are in the theme's own `config.yml`.
 
-- **sprainTwentySix** (default): derived from the theme of [sprain.ch/blog](https://www.sprain.ch/blog/). Light and dark, archive by year with a search, photos that open large, link previews, print styles. Its fonts are included, so a visit contacts no other server. Preview images with the post's title are prepared in its `config.yml`.
+- **sprainTwentySix** (default): derived from the theme of [sprain.ch/blog](https://www.sprain.ch/blog/). Light and dark, archive by year with a search, photos that open large, link previews, structured data for search engines, print styles. Its fonts are included, so a visit contacts no other server. Preview images with the post's title are prepared in its `config.yml`.
 - **sprainNineteen**: the older, simpler theme. It stays for blogs that use it; new features go into sprainTwentySix.
 
 sprainTwentySix also styles a few things you write as HTML in a post. Markdown isn't parsed inside them.

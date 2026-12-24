@@ -4,6 +4,14 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.20.0 – 2026-12-24
+
+### Added
+- sprainTwentySix describes every post as schema.org `BlogPosting` in JSON-LD (`includes/structuredData.html.twig`): headline, address, published and modified date, language, summary, image and author, with a coauthor as second author ([#79](https://github.com/sprain/sprainocchio/issues/79)). Search engines read dates and authorship most reliably from it. Titles can't break the block: `<` and `>` are written escaped.
+
+### Upgrading
+- Nothing to do. Themes derived from sprainTwentySix can include the new file in their `single.html.twig`.
+
 ## 0.19.0 – 2026-12-23
 
 ### Added

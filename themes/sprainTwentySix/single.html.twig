@@ -4,17 +4,21 @@
 {% set page_url = baseUrl ~ post.filename %}
 
 {% block headertags %}
+    {% set headline = post.type == 'quote' and post.title == post.source ? 'Quote by ' ~ post.source : post.title %}
+    {% set image = post.image ?: (post.shareImage ? baseUrl ~ post.shareImage : null) %}
+    {% if image and not (image matches '~^([a-z]+:|/)~i') %}{% set image = baseUrl ~ image %}{% endif %}
     {% include 'includes/metaTags.html.twig' with {
-        meta_title: post.type == 'quote' and post.title == post.source ? 'Quote by ' ~ post.source : post.title,
+        meta_title: headline,
         meta_url: page_url,
         meta_description: post.summary,
         meta_type: 'article',
-        meta_image: post.image ?: (post.shareImage ? baseUrl ~ post.shareImage : null),
+        meta_image: image,
         meta_image_generated: not post.image and post.shareImage,
         meta_published: post.date,
         meta_modified: post.updated,
         meta_author: (post.author ?: theme.your_name) ~ (post.meta.coauthor is defined ? ', ' ~ post.meta.coauthor : '')
     } %}
+    {% include 'includes/structuredData.html.twig' %}
 {% endblock %}
 
 {% block content %}
