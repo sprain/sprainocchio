@@ -224,6 +224,30 @@ class BuildTest extends BuildTestCase
         $this->assertStringContainsString('<icon>https://example.com/blog/icon-192.png</icon>', $feed);
     }
 
+    public function testBuildsFurtherFeeds() : void
+    {
+        file_put_contents($this->project . '/config.yml', "\nfeeds:\n  ohne-claude.xml:\n    title: Ohne Claude\n    exclude_authors: [Claude]\n", FILE_APPEND);
+
+        [$exitCode, $output] = $this->build();
+
+        $this->assertSame(0, $exitCode, $output);
+        $feed = file_get_contents($this->project . '/public/ohne-claude.xml');
+        $this->assertStringContainsString('<title>Ohne Claude</title>', $feed);
+        $this->assertStringContainsString('<id>https://example.com/blog/201906/faire-preise.html</id>', $feed);
+        $this->assertStringNotContainsString('fuer-alle', $feed);
+        $this->assertStringContainsString('fuer-alle', file_get_contents($this->project . '/public/feed.xml'), 'The main feed keeps every post');
+    }
+
+    public function testFailsOnFeedWithoutXmlName() : void
+    {
+        file_put_contents($this->project . '/config.yml', "\nfeeds:\n  ../feed.html:\n    authors: [Claude]\n", FILE_APPEND);
+
+        [$exitCode, $output] = $this->build();
+
+        $this->assertNotSame(0, $exitCode);
+        $this->assertStringContainsString('The feed "../feed.html" in config.yml needs a file name ending in .xml', $output);
+    }
+
     public function testFailsOnMissingIcon() : void
     {
         file_put_contents($this->project . '/config.yml', "\nicon: nowhere.png\n", FILE_APPEND);

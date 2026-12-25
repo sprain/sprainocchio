@@ -4,6 +4,16 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.21.0 – 2026-12-25
+
+### Added
+- Further feeds under `feeds:` in `config.yml`, each with its own file name, title and description, keeping only some authors (`authors`) or leaving some out (`exclude_authors`), so readers of a blog with several authors can follow just the ones they want. A post's author is its own `author`, else the default; a coauthor doesn't count. Each further feed has its own `<id>` and self link.
+- Both bundled themes link the further feeds in `<head>`; templates get them as the global `feeds` (`filename`, `title`).
+- The build stops with a clear message if a feed's name doesn't end in `.xml`, contains a folder or is `feed.xml`.
+
+### Upgrading
+- Nothing to do. `feed.xml` stays as it was. A theme of your own that defines a variable `feeds` now shadows the global.
+
 ## 0.20.0 – 2026-12-24
 
 ### Added

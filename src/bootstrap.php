@@ -51,6 +51,7 @@ $container['blogConfig'] = function($c) use ($projectRoot) {
     $blogConfig['language'] ??= 'en';
     $blogConfig['description'] ??= null;
     $blogConfig['icon'] ??= null;
+    $blogConfig['feeds'] ??= [];
 
     if (!isset($blogConfig['baseUrl']) || null == $blogConfig['baseUrl']) {
         $blogConfig['baseUrl'] = $blogConfig['publicPath'];
@@ -77,6 +78,11 @@ $container['twig'] = function($c) {
     $twig->addExtension(new AssetExtension($c['blogConfig']['publicPath'], $c['blogConfig']['baseUrl']));
     $twig->addGlobal('baseUrl', $c['blogConfig']['baseUrl']);
     $twig->addGlobal('language', $c['blogConfig']['language']);
+    // Further feeds from config.yml, so themes can link them: [{filename, title}]
+    $twig->addGlobal('feeds', array_map(
+        fn(array $feed) => ['filename' => $feed['filename'], 'title' => $feed['title']],
+        $c['feedConfigs']
+    ));
 
     $themeTemplateData = [];
     if (isset($c['themeConfig']['template'])) {
@@ -185,6 +191,55 @@ $container['feedSaver'] = function($c) {
     );
 };
 
+// Further feeds under feeds: in config.yml, e.g. only some authors' posts; checked before anything is built
+$container['feedConfigs'] = function($c) {
+    $feeds = $c['blogConfig']['feeds'];
+    if (!is_array($feeds)) {
+        throw new \RuntimeException('feeds in config.yml must be a list of file names with their settings.');
+    }
+
+    $configs = [];
+    foreach ($feeds as $filename => $settings) {
+        $filename = (string) $filename;
+        if (!preg_match('~^[a-z0-9][a-z0-9._-]*\.xml$~i', $filename) || FeedSaver::FILENAME === $filename) {
+            throw new \RuntimeException(sprintf('The feed "%s" in config.yml needs a file name ending in .xml, without folders and other than %s.', $filename, FeedSaver::FILENAME));
+        }
+
+        $settings ??= [];
+        $authors = $settings['authors'] ?? null;
+        $excludeAuthors = $settings['exclude_authors'] ?? [];
+        if ((null !== $authors && !is_array($authors)) || !is_array($excludeAuthors)) {
+            throw new \RuntimeException(sprintf('authors and exclude_authors of the feed "%s" in config.yml must be lists.', $filename));
+        }
+
+        $configs[] = [
+            'filename' => $filename,
+            'title' => $settings['title'] ?? $c['blogConfig']['title'],
+            'description' => $settings['description'] ?? $c['blogConfig']['description'],
+            'authors' => null === $authors ? null : array_map('strval', $authors),
+            'exclude_authors' => array_map('strval', $excludeAuthors),
+        ];
+    }
+
+    return $configs;
+};
+
+$container['moreFeedSavers'] = function($c) {
+    return array_map(fn(array $feed) => new FeedSaver(
+        $c['blogConfig']['publicPath'],
+        $c['blogConfig']['baseUrl'],
+        $feed['title'],
+        $c['blogConfig']['author'],
+        twig: $c['twig'],
+        language: $c['blogConfig']['language'],
+        description: $feed['description'],
+        icon: $c['feedIcon'],
+        filename: $feed['filename'],
+        authors: $feed['authors'],
+        excludeAuthors: $feed['exclude_authors']
+    ), $c['feedConfigs']);
+};
+
 // The feed's icon: a file below static/, as an absolute URL; a missing file stops the build, like a missing asset
 $container['feedIcon'] = function($c) {
     $icon = $c['blogConfig']['icon'];
@@ -236,6 +291,7 @@ $container['blogBuilder'] = function($c) {
         $c['tagsArchive'],
         $c['startpage'],
         $c['feedSaver'],
-        $c['shareImageRenderer']
+        $c['shareImageRenderer'],
+        $c['moreFeedSavers']
     );
 };

@@ -20,7 +20,10 @@ class FeedSaver
         protected ?Environment $twig = null,
         protected ?string $language = null,
         protected ?string $description = null,
-        protected ?string $icon = null
+        protected ?string $icon = null,
+        protected string $filename = self::FILENAME,
+        protected ?array $authors = null,
+        protected array $excludeAuthors = []
     ) {
     }
 
@@ -34,9 +37,33 @@ class FeedSaver
         }
 
         file_put_contents(
-            $this->targetDir . DIRECTORY_SEPARATOR . self::FILENAME,
-            $this->getXml(array_slice($posts, 0, $this->limit))
+            $this->targetDir . DIRECTORY_SEPARATOR . $this->filename,
+            $this->getXml(array_slice($this->filter($posts), 0, $this->limit))
         );
+    }
+
+    /**
+     * A further feed can keep only some authors, so readers can follow just them.
+     * A post's author is its own author, else the feed's default author; a coauthor doesn't count.
+     *
+     * @param Post[] $posts
+     * @return Post[]
+     */
+    protected function filter(array $posts) : array
+    {
+        if (null === $this->authors && [] === $this->excludeAuthors) {
+            return $posts;
+        }
+
+        return array_values(array_filter($posts, function (Post $post) {
+            $author = $post->getAuthor() ?? $this->author;
+
+            if (null !== $this->authors && !in_array($author, $this->authors, true)) {
+                return false;
+            }
+
+            return !in_array($author, $this->excludeAuthors, true);
+        }));
     }
 
     /**
@@ -55,7 +82,8 @@ class FeedSaver
             $feed->setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:lang', $this->language);
         }
 
-        $this->addText($feed, 'id', $this->baseUrl);
+        // The main feed keeps its id from before further feeds existed; each further feed needs its own
+        $this->addText($feed, 'id', self::FILENAME === $this->filename ? $this->baseUrl : $this->baseUrl . $this->filename);
         $this->addText($feed, 'title', $this->title);
         // Shown by feed readers when someone subscribes, next to the title
         if (null !== $this->description && '' !== $this->description) {
@@ -65,7 +93,7 @@ class FeedSaver
         $lastModified = $posts ? max(array_map(fn(Post $post) => $post->getLastModified(), $posts)) : new \DateTime();
         $this->addText($feed, 'updated', $lastModified->format(DATE_ATOM));
         $this->addLink($feed, $this->baseUrl, 'alternate', 'text/html');
-        $this->addLink($feed, $this->baseUrl . self::FILENAME, 'self', 'application/atom+xml');
+        $this->addLink($feed, $this->baseUrl . $this->filename, 'self', 'application/atom+xml');
         // Makes the blog recognisable in a list of subscriptions
         if (null !== $this->icon) {
             $this->addText($feed, 'icon', $this->icon);

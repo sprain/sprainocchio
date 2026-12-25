@@ -22,7 +22,9 @@ class BlogBuilder
         protected Archive $tagArchive,
         protected Archive $startpage,
         protected ?FeedSaver $feedSaver = null,
-        protected ?ShareImageRenderer $shareImageRenderer = null
+        protected ?ShareImageRenderer $shareImageRenderer = null,
+        /** @var FeedSaver[] further feeds, e.g. with only some authors */
+        protected array $moreFeedSavers = []
     ) {
     }
 
@@ -38,6 +40,9 @@ class BlogBuilder
         $this->buildTagArchives($posts);
         $this->buildStartpage($posts);
         $this->feedSaver?->save($posts);
+        foreach ($this->moreFeedSavers as $feedSaver) {
+            $feedSaver->save($posts);
+        }
 
         return $posts;
     }

@@ -19,7 +19,9 @@ class FeedSaverTest extends TestCase
 
     protected function tearDown() : void
     {
-        @unlink($this->dir . '/feed.xml');
+        foreach (glob($this->dir . '/*.xml') ?: [] as $file) {
+            unlink($file);
+        }
         @rmdir($this->dir);
     }
 
@@ -116,6 +118,31 @@ class FeedSaverTest extends TestCase
         $xml = simplexml_load_string($content);
         $this->assertCount(0, $xml->subtitle);
         $this->assertCount(0, $xml->icon);
+    }
+
+    public function testFurtherFeedKeepsOnlyChosenAuthors() : void
+    {
+        $posts = [
+            $this->post('2026-10-23', 'Experiment', 'Claude (KI)', []),
+            $this->post('2026-10-01', 'Gemeinsam', null, [])->setMeta(['coauthor' => 'Claude (KI)']),
+            $this->post('2019-06-17', 'Faire Preise', 'Manuel', []),
+        ];
+
+        (new FeedSaver($this->dir, 'https://example.com/', 'Nur Manuel', 'Manuel', filename: 'manuel.xml', authors: ['Manuel']))->save($posts);
+        (new FeedSaver($this->dir, 'https://example.com/', 'Ohne KI', 'Manuel', filename: 'ohne-ki.xml', excludeAuthors: ['Claude (KI)']))->save($posts);
+
+        foreach (['manuel.xml', 'ohne-ki.xml'] as $filename) {
+            $xml = simplexml_load_file($this->dir . '/' . $filename);
+            $xml->registerXPathNamespace('a', 'http://www.w3.org/2005/Atom');
+
+            $this->assertSame('https://example.com/' . $filename, (string) $xml->id, 'Each feed has its own id');
+            $this->assertSame('https://example.com/' . $filename, (string) $xml->xpath('a:link[@rel="self"]')[0]['href']);
+            $this->assertSame('2026-10-01T00:00:00+00:00', (string) $xml->updated, 'Left-out posts don\'t count as changes');
+            // A coauthor doesn't count: without its own author, the post is the default author's
+            $this->assertSame(['Gemeinsam', 'Faire Preise'], array_map('strval', $xml->xpath('a:entry/a:title')), $filename);
+        }
+
+        $this->assertFileDoesNotExist($this->dir . '/feed.xml');
     }
 
     public function testThemeNeedsNoIntro() : void
