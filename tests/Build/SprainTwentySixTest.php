@@ -138,6 +138,21 @@ class SprainTwentySixTest extends BuildTestCase
         $this->assertCount(2, $data['author']);
     }
 
+    public function testLinksFurtherFeedsInHead() : void
+    {
+        $this->assertStringNotContainsString('only-claude.xml', $this->read('index.html'));
+
+        file_put_contents($this->project . '/config.yml', "\nfeeds:\n  only-claude.xml:\n    title: Only Claude\n    authors: [Claude]\n", FILE_APPEND);
+        [$exitCode, $output] = $this->build();
+        $this->assertSame(0, $exitCode, $output);
+
+        $this->assertStringContainsString(
+            '<link rel="alternate" type="application/atom+xml" title="Only Claude" href="https://example.com/blog/only-claude.xml">',
+            $this->read('201906/faire-preise.html')
+        );
+        $this->assertStringContainsString('fuer-alle', $this->read('only-claude.xml'));
+    }
+
     protected function structuredData(string $file) : array
     {
         $this->assertSame(1, preg_match('~<script type="application/ld\+json">(.*?)</script>~s', $this->read($file), $match), "$file has one block");

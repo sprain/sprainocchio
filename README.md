@@ -226,6 +226,22 @@ Link the feed in your theme's `<head>` so feed readers find it:
 <link rel="alternate" type="application/atom+xml" href="{{ baseUrl }}feed.xml">
 ```
 
+### Further feeds
+
+A blog with several authors can offer feeds with only some of them. List them under `feeds` in `config.yml`, by file name:
+
+```yaml
+feeds:
+  feed-jane.xml:
+    title: My blog – only Jane      # optional, else title
+    description: Only Jane's posts  # optional, else description
+    authors: [Jane Doe]             # keep only these authors
+  feed-humans.xml:
+    exclude_authors: [Robot]        # or leave these out
+```
+
+A post's author is its own `author`, else the default `author`; a `coauthor` doesn't count. Each feed has the 20 newest matching posts. Both included themes link every further feed in `<head>`; own themes can do the same with the global `feeds` (`filename` and `title` of each). The build stops if a name doesn't end in `.xml`, contains a folder or is `feed.xml`.
+
 ## Sitemap
 
 Every build writes `public/sitemap.xml` for search engines. It lists every HTML page in `public/`: posts (with their date as `lastmod`), pages, the front page, archive and tag pages, and HTML files from your theme or `static/`. Left out are the old paths under `redirects`, pages that redirect with `<meta http-equiv="refresh">` and pages with `<meta name="robots" content="noindex">`, such as a 404 page. Folders appear with a trailing slash (`archive/`). The sitemap needs absolute URLs, so it is written only when `baseUrl` starts with `http://` or `https://`.

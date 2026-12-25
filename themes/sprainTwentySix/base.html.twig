@@ -11,6 +11,9 @@
 		<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
 		<meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)">
 		<link rel="alternate" type="application/atom+xml" title="{{ theme.site_title }}" href="{{ baseUrl }}feed.xml">
+		{% for feed in feeds %}
+		<link rel="alternate" type="application/atom+xml" title="{{ feed.title }}" href="{{ baseUrl }}{{ feed.filename }}">
+		{% endfor %}
 		{# The two fonts every page needs load first; italics and mono follow when used #}
 		<link rel="preload" href="{{ asset('fonts/inter.woff2') }}" as="font" type="font/woff2" crossorigin>
 		<link rel="preload" href="{{ asset('fonts/bricolage-grotesque.woff2') }}" as="font" type="font/woff2" crossorigin>
