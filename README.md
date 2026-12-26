@@ -65,6 +65,20 @@ A Bluesky post, which loads only after a click, so that opening the page sends n
 </div>
 ```
 
+## Post header
+
+A post starts with a header in YAML, holding at least its `date`. Write it as front matter between two lines of `---`, as most editors and tools expect, or end it with a line `+++`, as sprainocchio did originally; both keep working.
+
+```
+---
+date: 2026-12-26
+tags: [Business]
+---
+# Title
+```
+
+`---` counts as front matter only on the very first line. Further down, and in posts with a `+++` header, it stays a horizontal rule.
+
 ## Quotes and links
 
 Besides articles, a post can be a quote or a link, set with `type` in its header:

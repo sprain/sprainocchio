@@ -4,6 +4,14 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.22.0 – 2026-12-26
+
+### Added
+- Posts and pages can write their header as front matter between two lines of `---` at the start of the file, the format most editors and static site generators expect ([#5](https://github.com/sprain/sprainocchio/issues/5)). A byte order mark and Windows line endings are fine. Further down, `---` stays a horizontal rule.
+
+### Upgrading
+- Nothing to do. Headers ending in `+++` keep working. A post without a header that starts with a horizontal rule `---` and has another one later is now read as front matter; start such a post with `***` instead.
+
 ## 0.21.0 – 2026-12-25
 
 ### Added
