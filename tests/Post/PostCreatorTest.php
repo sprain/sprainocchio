@@ -373,6 +373,55 @@ class PostCreatorTest extends TestCase
         $this->assertStringContainsString('<img src="d.jpg" alt="Sync" decoding="sync" loading="lazy">', $html);
     }
 
+    public function testReadsFrontMatterBetweenDashes() : void
+    {
+        $post = $this->createPost(<<<MD
+            ---
+            date: 2019-06-17
+            title: Dashes
+            ---
+            Body text.
+
+            ---
+
+            After a rule, with +++ inside.
+            MD);
+
+        $this->assertSame('2019-06-17', $post->getDate()->format('Y-m-d'));
+        $this->assertSame('Dashes', $post->getTitle());
+        $this->assertStringContainsString('<p>Body text.</p>', $post->getContent());
+        $this->assertStringContainsString('<hr', $post->getContent());
+        $this->assertStringContainsString('with +++ inside.', $post->getContent());
+        $this->assertStringNotContainsString('date:', $post->getContent());
+    }
+
+    public function testReadsFrontMatterWithWindowsLineEndingsAndBom() : void
+    {
+        $post = $this->createPost("\xEF\xBB\xBF---\r\ndate: 2019-06-17\r\ntitle: Windows\r\n---\r\nBody text.");
+
+        $this->assertSame('2019-06-17', $post->getDate()->format('Y-m-d'));
+        $this->assertSame('Windows', $post->getTitle());
+        $this->assertStringContainsString('<p>Body text.</p>', $post->getContent());
+    }
+
+    public function testDashesLaterInThePlusFormatAreBody() : void
+    {
+        $post = $this->createPost(<<<MD
+            date: 2019-06-17
+            title: Plus
+            +++
+            Before.
+
+            ---
+
+            After.
+            MD);
+
+        $this->assertSame('Plus', $post->getTitle());
+        $this->assertStringContainsString('<p>Before.</p>', $post->getContent());
+        $this->assertStringContainsString('<p>After.</p>', $post->getContent());
+    }
+
     protected function createPost(string $content) : \Sprainocchio\Post\Post
     {
         file_put_contents($this->dir . '/post.md', $content);

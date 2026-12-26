@@ -375,9 +375,20 @@ class PostCreator
         return null;
     }
 
+    /**
+     * Splits a post into header and body. The header is either front matter
+     * between two lines of `---` at the very start of the file, or everything
+     * before the first `+++` (the original format).
+     */
     protected function splitContent() : array
     {
-        return explode('+++', $this->getRawContent(), 2);
+        $rawContent = $this->getRawContent();
+
+        if (preg_match('/\A(?:\xEF\xBB\xBF)?---[ \t]*\R(.*?)^---[ \t]*(?:\R|\z)(.*)\z/sm', $rawContent, $matches)) {
+            return [$matches[1], $matches[2]];
+        }
+
+        return explode('+++', $rawContent, 2);
     }
 
     protected function getRawContent() : string
