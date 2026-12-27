@@ -24,6 +24,9 @@ template:
   #   About: about.html
   links: {}
 
+# How the title of a part of a series reads where it stands alone: browser tab, link previews, feed, lists
+series_title: '{series}: {title} (Part {part})'
+
 # Smaller copies of large photos for phones, written by the engine; sizes is the width of an image in the
 # text column (--measure and --gutter in styles/theme.css)
 responsive_images:

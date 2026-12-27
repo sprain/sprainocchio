@@ -19,6 +19,7 @@ use Sprainocchio\Image\ResponsiveImages;
 use Sprainocchio\Page\PageBuilder;
 use Sprainocchio\Redirect\RedirectSaver;
 use Sprainocchio\ShareImage\ShareImageRenderer;
+use Sprainocchio\Series\Series;
 use Sprainocchio\Sitemap\SitemapSaver;
 use Sprainocchio\Post\PostFinder;
 use Sprainocchio\Post\PostCreator;
@@ -292,6 +293,7 @@ $container['blogBuilder'] = function($c) {
         $c['startpage'],
         $c['feedSaver'],
         $c['shareImageRenderer'],
-        $c['moreFeedSavers']
+        $c['moreFeedSavers'],
+        $c['themeConfig']['series_title'] ?? Series::DEFAULT_TITLE
     );
 };

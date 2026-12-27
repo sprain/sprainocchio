@@ -800,6 +800,103 @@ article {
 #content figure.poem .verse.indent {
 	padding-left: 3em;
 }
+/* Videos in posts (sprainocchio ≥ 0.23): own files keep their shape, portrait ones no taller than the screen */
+#content figure.video video {
+	display: block;
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	max-height: 85vh;
+	margin: 0 auto;
+	border-radius: 10px;
+	background: #000;
+}
+#content figure.video .video-fallback {
+	display: none;
+}
+/* YouTube: a preview with the title until the reader clicks it (scripts/video.js) */
+#content figure.video-youtube .video-link,
+#content figure.video-youtube .video-player {
+	position: relative;
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	border: 0;
+	border-radius: 10px;
+	overflow: hidden;
+	background: #15171c;
+	color: #fff;
+	text-decoration: none;
+}
+#content figure.video-portrait .video-link,
+#content figure.video-portrait .video-player {
+	width: auto;
+	height: min(85vh, 40rem);
+	aspect-ratio: 9 / 16;
+	margin: 0 auto;
+}
+#content figure.video-youtube .video-link img {
+	position: absolute;
+	inset: 0;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 0;
+}
+#content figure.video-youtube .video-title {
+	position: absolute;
+	inset: auto 0 0 0;
+	padding: 2.5rem 1.25rem 1rem;
+	background: linear-gradient(transparent, rgba(0,0,0,0.75));
+	font-weight: 650;
+	line-height: 1.35;
+}
+#content figure.video-youtube .video-link::before {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 4.5rem;
+	height: 4.5rem;
+	margin: -2.25rem 0 0 -2.25rem;
+	border-radius: 50%;
+	background: rgba(var(--accent-rgb),0.92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z' fill='%23fff'/%3E%3C/svg%3E") center / 55% no-repeat;
+	z-index: 1;
+	transition: transform 0.15s;
+}
+#content figure.video-youtube .video-link:hover::before,
+#content figure.video-youtube .video-link:focus-visible::before {
+	transform: scale(1.08);
+}
+/* Series: a line above the title, and every part at the end of the post */
+#content .series-label {
+	margin: 0 0 -0.75rem;
+	font-family: var(--font-mono);
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: var(--accent);
+}
+#content .series {
+	margin: 3rem 0 2rem;
+	padding: 1.25rem 1.5rem;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--surface);
+}
+#content .series h2 {
+	margin: 0 0 0.75rem;
+	font-size: 1.1rem;
+}
+#content .series ol {
+	margin: 0;
+}
+#content .series a[aria-current] {
+	font-weight: 650;
+	text-decoration: none;
+}
+#content .series p {
+	margin: 0.75rem 0 0;
+	color: var(--text-muted);
+}
 /* Later addition to a post («Update, <date>») */
 #content .update {
 	margin: 3rem 0 2rem;
@@ -1077,8 +1174,28 @@ dialog.lightbox .lightbox-next {
 	#content .further,
 	#content .pagination,
 	#content .search,
-	#content .bluesky-embed-foot {
+	#content .bluesky-embed-foot,
+	#content figure.video video,
+	#content figure.video-youtube .video-link::before,
+	#content figure.video-youtube .video-link img {
 		display: none;
+	}
+	/* Paper can't play videos: their address instead */
+	#content figure.video .video-fallback {
+		display: inline;
+	}
+	#content figure.video-youtube .video-link,
+	#content figure.video-portrait .video-link {
+		width: auto;
+		height: auto;
+		aspect-ratio: auto;
+		background: none;
+		color: #000;
+	}
+	#content figure.video-youtube .video-title {
+		position: static;
+		padding: 0;
+		background: none;
 	}
 	.page {
 		display: block;
@@ -1107,6 +1224,7 @@ dialog.lightbox .lightbox-next {
 	}
 	#content .update,
 	#content .bluesky-embed,
+	#content .series,
 	#content figure.poem {
 		box-shadow: none;
 		border: 1px solid #999;

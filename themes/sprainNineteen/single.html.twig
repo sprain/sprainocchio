@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 
 {% block headertags %}
-    {% set title = post.type == 'quote' and post.title == post.source ? 'Quote by ' ~ post.source : post.title %}
+    {% set title = post.type == 'quote' and post.title == post.source ? 'Quote by ' ~ post.source : post.fullTitle %}
     <title>{{ title }}</title>
     <meta name="description" content="{{ post.summary }}">
 
@@ -20,5 +20,6 @@
 
 {% block content %}
     {% include 'includes/postContent.html.twig' with {"post": post} %}
+    {% include 'includes/series.html.twig' %}
     {% include 'includes/moreToRead.html.twig' %}
 {% endblock %}

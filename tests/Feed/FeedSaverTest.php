@@ -161,6 +161,21 @@ class FeedSaverTest extends TestCase
         ]);
     }
 
+    public function testSeriesPartsHaveFullTitleAndVideosBecomeLinks() : void
+    {
+        $post = $this->post('2027-01-10', 'Motors', null, [])
+            ->setSeriesName('ROV')
+            ->setPart(2)
+            ->setContent("<h1>Motors</h1>\n" . \Sprainocchio\Video\Videos::embed('<p><a href="media/dive.mp4">Dive</a></p>'));
+        \Sprainocchio\Series\Series::assign([$post]);
+
+        (new FeedSaver($this->dir, 'https://example.com/', 'Blog', 'Manuel'))->save([$post]);
+
+        $xml = simplexml_load_file($this->dir . '/feed.xml');
+        $this->assertSame('ROV: Motors (Part 2)', (string) $xml->entry[0]->title);
+        $this->assertSame('<p><a href="media/dive.mp4">Video: Dive</a></p>', (string) $xml->entry[0]->content);
+    }
+
     protected function post(string $date, string $title, ?string $author, array $tags) : Post
     {
         return (new Post())
