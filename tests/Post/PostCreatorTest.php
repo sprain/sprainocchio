@@ -422,6 +422,92 @@ class PostCreatorTest extends TestCase
         $this->assertStringContainsString('<p>After.</p>', $post->getContent());
     }
 
+    public function testReadsSeries() : void
+    {
+        $post = $this->createPost("date: 2027-01-10\nseries: Building an ROV\npart: 2\nseries_continues: true\n+++\n# Motors");
+
+        $this->assertSame('Building an ROV', $post->getSeriesName());
+        $this->assertSame(2, $post->getPart());
+        $this->assertTrue($post->getSeriesContinues());
+        $this->assertSame('202701' . DIRECTORY_SEPARATOR . 'motors.html', $post->getFilename());
+    }
+
+    public function testSeriesIsOptional() : void
+    {
+        $post = $this->createPost("date: 2027-01-10\n+++\n# Motors");
+
+        $this->assertNull($post->getSeriesName());
+        $this->assertNull($post->getPart());
+        $this->assertFalse($post->getSeriesContinues());
+        $this->assertSame('Motors', $post->getFullTitle());
+    }
+
+    public function testSeriesNeedsAPositivePart() : void
+    {
+        foreach (['', "\npart: 0", "\npart: two", "\npart: 1.5"] as $part) {
+            try {
+                $this->createPost("date: 2027-01-10\nseries: ROV$part\n+++\n# Motors");
+                $this->fail('No exception for ' . $part);
+            } catch (\RuntimeException $e) {
+                $this->assertStringContainsString('post.md belongs to the series "ROV" and needs its number as "part: 1"', $e->getMessage());
+            }
+        }
+    }
+
+    public function testPartNeedsASeries() : void
+    {
+        $this->expectExceptionMessage('Post post.md has a "part" but no "series"');
+
+        $this->createPost("date: 2027-01-10\npart: 1\n+++\n# Motors");
+    }
+
+    public function testSeriesContinuesNeedsASeries() : void
+    {
+        $this->expectExceptionMessage('write "series_continues: true" only in a part of a series');
+
+        $this->createPost("date: 2027-01-10\nseries_continues: true\n+++\n# Motors");
+    }
+
+    public function testEmbedsVideosAndKeepsTheirPreviewOutOfThePostImage() : void
+    {
+        $post = $this->createPost(<<<MD
+            date: 2027-01-10
+            +++
+            # Dive
+
+            [![Robot](media/preview.jpg)](https://youtu.be/dQw4w9WgXcQ)
+            *First test*
+
+            [Second dive](media/dive.mp4)
+
+            ![Photo](media/photo.jpg)
+            MD);
+
+        $this->assertStringContainsString('<figure class="video video-youtube"><a class="video-link" href="https://youtu.be/dQw4w9WgXcQ" data-youtube="dQw4w9WgXcQ"><img src="media/preview.jpg" alt="" /><span class="video-title">Robot</span></a><figcaption>First test</figcaption></figure>', $post->getContent());
+        $this->assertStringContainsString('<source src="media/dive.mp4" type="video/mp4">', $post->getContent());
+        $this->assertSame('media/photo.jpg', $post->getImage());
+    }
+
+    public function testVideoPosterGetsItsSize() : void
+    {
+        $static = $this->dir . '-static';
+        mkdir($static . '/media', 0777, true);
+        file_put_contents($static . '/media/poster.gif', 'GIF89a' . pack('vv', 9, 16) . "\x00\x00\x00;");
+        file_put_contents($this->dir . '/post.md', "date: 2027-01-10\n+++\n[![Dive](media/poster.gif)](media/dive.mp4)");
+
+        try {
+            $post = (new PostCreator(new \Parsedown(), $static, 'https://example.com/blog/'))->fromFile(
+                new SplFileInfo($this->dir . '/post.md', '', 'post.md')
+            );
+            $this->assertStringContainsString('poster="media/poster.gif" width="9" height="16">', $post->getContent());
+            $this->assertNull($post->getImage());
+        } finally {
+            unlink($static . '/media/poster.gif');
+            rmdir($static . '/media');
+            rmdir($static);
+        }
+    }
+
     protected function createPost(string $content) : \Sprainocchio\Post\Post
     {
         file_put_contents($this->dir . '/post.md', $content);

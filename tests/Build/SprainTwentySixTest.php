@@ -160,6 +160,43 @@ class SprainTwentySixTest extends BuildTestCase
         return json_decode($match[1], true, 512, JSON_THROW_ON_ERROR);
     }
 
+    public function testSeriesHaveLabelOverviewAndFullTitles() : void
+    {
+        $this->writePost('rov-1.md', "date: 2016-01-10\nseries: ROV\npart: 1\nseries_continues: true\nslug: rov-1\n+++\n# Frame\n\nText.");
+        $this->writePost('rov-2.md', "date: 2016-01-20\nseries: ROV\npart: 2\nseries_continues: true\nslug: rov-2\n+++\n# Motors\n\n[Dive](https://youtu.be/dQw4w9WgXcQ)");
+        [$exitCode, $output] = $this->build();
+        $this->assertSame(0, $exitCode, $output);
+
+        $one = $this->read('201601/rov-1.html');
+        $this->assertStringContainsString('<title>ROV: Frame (Part 1) – My blog</title>', $one);
+        $this->assertStringContainsString('<p class="series-label">ROV · Part 1</p>' . "\n" . '<h1>Frame</h1>', $one);
+        $this->assertStringContainsString('<li value="1"><a href="https://example.com/blog/201601/rov-1.html" aria-current="page">Frame</a></li>', $one);
+        $this->assertStringContainsString('<li value="2"><a href="https://example.com/blog/201601/rov-2.html">Motors</a></li>', $one);
+        $this->assertStringContainsString('<p>More parts to follow.</p>', $one);
+        $this->assertStringNotContainsString('scripts/video.js', $one);
+        $this->assertLessThan(strpos($one, 'id="more-to-read"'), strpos($one, 'class="series"'));
+
+        $two = $this->read('201601/rov-2.html');
+        $this->assertStringContainsString('scripts/video.js', $two);
+        $this->assertStringContainsString('data-youtube="dQw4w9WgXcQ"', $two);
+        $this->assertStringNotContainsString('<iframe', $two);
+        $this->assertStringContainsString('>ROV: Motors (Part 2)</a>', $this->read('archive/2.html') . $this->read('archive/index.html'));
+
+        $this->writePost('rov-2.md', "date: 2016-01-20\nseries: ROV\npart: 2\nslug: rov-2\n+++\n# Motors\n\nText.");
+        $this->build();
+        $this->assertStringNotContainsString('More parts to follow.', $this->read('201601/rov-1.html'));
+    }
+
+    public function testStopsOnPartUsedTwice() : void
+    {
+        $this->writePost('rov-1.md', "date: 2016-01-10\nseries: ROV\npart: 1\n+++\n# Frame");
+        $this->writePost('rov-2.md', "date: 2016-01-20\nseries: ROV\npart: 1\n+++\n# Motors");
+        [$exitCode, $output] = $this->build();
+
+        $this->assertNotSame(0, $exitCode);
+        $this->assertStringContainsString('The series "ROV" has two posts as part 1', $output);
+    }
+
     protected function read(string $file) : string
     {
         return file_get_contents($this->project . '/public/' . $file);

@@ -4,6 +4,16 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.23.0 – 2026-12-27
+
+### Added
+- Videos in posts ([#91](https://github.com/sprain/sprainocchio/issues/91)): a link to a video file (`.mp4`, `.m4v`, `.webm`, `.mov`) or to YouTube, alone in its paragraph, becomes an embedded video, with an italic line below as caption and a linked image as preview. Own files get `<video controls playsinline preload="metadata">`; YouTube a preview that loads the player from `youtube-nocookie.com` only after a click (sprainTwentySix: `scripts/video.js`). The feed gets a plain link instead. An image inside a video is never the post's `image`.
+- Series ([#92](https://github.com/sprain/sprainocchio/issues/92)): header fields `series`, `part` and `series_continues`. Templates get `post.series` (`name`, `posts`, `continues`), `post.part` and `post.fullTitle`, the title with series and part, formed by `series_title` in the theme's `config.yml`. The feed uses the full title. Both bundled themes show the series above the title, all parts at the end of each part (`includes/series.html.twig`) and the full title in lists and the browser tab. The build stops with a clear message if `part` is missing, not a whole number from 1, used twice or without `series`.
+
+### Upgrading
+- A link to a video file or to YouTube that stands alone in its paragraph is now embedded. Put text next to it to keep it a link.
+- Own themes: style `figure.video` and include a script like sprainTwentySix's `scripts/video.js`, or YouTube videos stay a link to YouTube. Use `post.fullTitle` where a title stands alone, and include an overview like `includes/series.html.twig`.
+
 ## 0.22.0 – 2026-12-26
 
 ### Added

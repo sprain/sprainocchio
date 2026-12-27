@@ -2,6 +2,7 @@
 
 namespace Sprainocchio\Post;
 
+use Sprainocchio\Series\Series;
 use Sprainocchio\Util\Urlizer;
 
 class Post
@@ -49,6 +50,16 @@ class Post
 
     // Links: the address the post points to
     protected ?string $url = null;
+
+    // Series: its name and this post's number from the header (series, part, series_continues)
+    protected ?string $seriesName = null;
+
+    protected ?int $part = null;
+
+    protected bool $seriesContinues = false;
+
+    // All published parts, set by the builder once every post is read
+    protected ?Series $series = null;
 
     // Generated preview image (share_images in the theme), relative to the public folder
     protected ?string $shareImage = null;
@@ -245,6 +256,60 @@ class Post
         $host = null === $this->url ? null : parse_url($this->url, PHP_URL_HOST);
 
         return is_string($host) ? preg_replace('~^www\.~i', '', $host) : null;
+    }
+
+    public function getSeriesName() : ?string
+    {
+        return $this->seriesName;
+    }
+
+    public function setSeriesName(?string $seriesName) : self
+    {
+        $this->seriesName = $seriesName;
+
+        return $this;
+    }
+
+    public function getPart() : ?int
+    {
+        return $this->part;
+    }
+
+    public function setPart(?int $part) : self
+    {
+        $this->part = $part;
+
+        return $this;
+    }
+
+    public function getSeriesContinues() : bool
+    {
+        return $this->seriesContinues;
+    }
+
+    public function setSeriesContinues(bool $seriesContinues) : self
+    {
+        $this->seriesContinues = $seriesContinues;
+
+        return $this;
+    }
+
+    public function getSeries() : ?Series
+    {
+        return $this->series;
+    }
+
+    public function setSeries(?Series $series) : self
+    {
+        $this->series = $series;
+
+        return $this;
+    }
+
+    // The title where it stands alone (browser tab, feed, lists): with series and part, e.g. "Series: Title (Part 2)"
+    public function getFullTitle() : ?string
+    {
+        return $this->series?->getTitle($this) ?? $this->title;
     }
 
     public function getShareImage() : ?string

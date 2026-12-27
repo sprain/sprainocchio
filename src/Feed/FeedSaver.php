@@ -3,6 +3,7 @@
 namespace Sprainocchio\Feed;
 
 use Sprainocchio\Post\Post;
+use Sprainocchio\Video\Videos;
 use Twig\Environment;
 
 // Writes an Atom feed of the newest posts, so readers can follow the blog in a feed reader
@@ -107,7 +108,8 @@ class FeedSaver
 
             $entry = $this->addElement($feed, 'entry');
             $this->addText($entry, 'id', $url);
-            $this->addText($entry, 'title', $post->getTitle() ?? '');
+            // Parts of a series name the series and their number, since an entry stands alone in a feed reader
+            $this->addText($entry, 'title', $post->getFullTitle() ?? '');
             $this->addLink($entry, $url, 'alternate', 'text/html');
             $this->addText($entry, 'published', $post->getDate()->format(DATE_ATOM));
             $this->addText($entry, 'updated', $post->getLastModified()->format(DATE_ATOM));
@@ -134,6 +136,8 @@ class FeedSaver
 
             // Feed readers show the title themselves, so a leading <h1> would appear twice
             $content = preg_replace('~^\s*<h1>.*?</h1>\s*~s', '', $post->getContent() ?? '', 1);
+            // Feed readers drop videos and scripts, so an embedded video becomes a link to it
+            $content = Videos::toLinks($content);
             if (Post::TYPE_QUOTE === $post->getType()) {
                 $content = $this->getQuoteHtml($post, $content);
             }

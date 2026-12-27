@@ -1,0 +1,12 @@
+{# Below a part of a series: every published part in order, the current one marked, and a note if more will follow (series_continues in the newest part) #}
+{% if post.series %}
+<nav class="series" aria-labelledby="series-heading">
+    <h2 id="series-heading">Series: {{ post.series.name }}</h2>
+    <ol>
+        {% for part in post.series.posts %}
+            <li value="{{ part.part }}"><a href="{{ baseUrl }}{{ part.filename }}"{% if part.filename == post.filename %} aria-current="page"{% endif %}>{{ part.title }}</a></li>
+        {% endfor %}
+    </ol>
+    {% if post.series.continues %}<p>More parts to follow.</p>{% endif %}
+</nav>
+{% endif %}

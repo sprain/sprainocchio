@@ -232,3 +232,14 @@ article {
 	font-size: 1rem;
 	color: rgba(0,0,0,0.6);
 }
+
+/* Videos (sprainocchio ≥ 0.23). YouTube links stay links to YouTube in this theme */
+#content figure.video video {
+	display: block;
+	max-width: 100%;
+	max-height: 85vh;
+	height: auto;
+}
+#content figure.video .video-fallback {
+	display: none;
+}

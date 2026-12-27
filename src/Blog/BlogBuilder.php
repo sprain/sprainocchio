@@ -9,6 +9,7 @@ use Sprainocchio\Post\Post;
 use Sprainocchio\Post\PostCreator;
 use Sprainocchio\Post\PostFinder;
 use Sprainocchio\Post\PostSaver;
+use Sprainocchio\Series\Series;
 use Sprainocchio\ShareImage\ShareImageRenderer;
 
 class BlogBuilder
@@ -24,7 +25,9 @@ class BlogBuilder
         protected ?FeedSaver $feedSaver = null,
         protected ?ShareImageRenderer $shareImageRenderer = null,
         /** @var FeedSaver[] further feeds, e.g. with only some authors */
-        protected array $moreFeedSavers = []
+        protected array $moreFeedSavers = [],
+        // How a part of a series is titled where its title stands alone (series_title in the theme's config.yml)
+        protected string $seriesTitle = Series::DEFAULT_TITLE
     ) {
     }
 
@@ -135,6 +138,8 @@ class BlogBuilder
         }
 
         usort($posts, fn(Post $a, Post $b) => $b->getDate() <=> $a->getDate());
+
+        Series::assign($posts, $this->seriesTitle);
 
         return $posts;
     }

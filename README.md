@@ -112,6 +112,25 @@ Put an italic line right below an image, and it becomes the image's caption (`<f
 *Ronda*
 ```
 
+## Videos
+
+A link to a video, alone in its paragraph, embeds the video. An italic line right below it becomes its caption, as with images:
+
+```markdown
+[First dive in the lake](media/dive.mp4)
+*Lake Zurich, 30 metres*
+
+[The robot from above](https://www.youtube.com/watch?v=dQw4w9WgXcQ)
+```
+
+- **Own files** (`.mp4`, `.m4v`, `.webm`, `.mov`, usually in `static/media/`) become a `<video>` with controls that loads only its first bytes until the reader presses play. It keeps its shape, portrait phone videos too. A linked image is shown before playing: `[![First dive](media/dive.jpg)](media/dive.mp4)`; from that image the video also gets its `width` and `height`, so the text doesn't jump.
+- **YouTube** (`youtube.com/watch?v=…`, `youtu.be/…`, `/shorts/…`, with an optional `t=` start time) becomes a preview with the title that loads the player from `youtube-nocookie.com` only after a click, so opening the page sends nothing to YouTube. The preview image comes from your blog, never from YouTube: write it as a linked image, `[![Title](media/preview.jpg)](https://youtu.be/…)`; without one, the theme shows a dark box. Shorts are shown upright.
+- In the feed, without JavaScript and on paper, a video is a plain link to it. An image inside a video is never used as the post's `image`.
+
+Links within a sentence, or to anything else, stay links. sprainTwentySix loads `scripts/video.js` on posts and pages with a YouTube video; other themes need the CSS for `figure.video` and a script like it, or show the plain link to YouTube.
+
+Video files are large, and every one goes into your repository. A minute of phone video in 1080p is easily 100 MB; compressed for the web (H.264 in MP4, 720p) it is a few MB.
+
 ## Image sizes
 
 Images from `static/` get `width` and `height` from the file, so browsers reserve their space and the text doesn't jump while they load. This works for absolute URLs below `baseUrl` (`https://example.com/blog/media/ronda.jpg`), paths below its path (`/blog/media/ronda.jpg`) and relative paths (`media/ronda.jpg`). External images and images that already have a size stay as written. Themes that scale images need `height: auto` next to `width` or `max-width`, otherwise the images are stretched.
@@ -154,6 +173,25 @@ updated: 2026-12-10
 ```
 
 The sitemap (`lastmod`) and the feed (`<updated>`) then tell search engines and feed readers that the post changed, and both bundled themes show the day next to the date. The address of the post keeps coming from `date`. Templates get `post.updated`.
+
+## Series
+
+Posts can belong to a series, such as the parts of a project report. Give each part the series' name and its number:
+
+```
+date: 2027-01-10
+series: Building an ROV
+part: 2
+series_continues: true   # optional: more parts will follow
++++
+# The motors
+```
+
+- `title` stays the part's own title, and the address still comes from date and title or `slug`, so adding a post to a series later keeps its address.
+- Where a title stands alone (browser tab, link previews, feed, lists) it names the series and the part: `post.fullTitle`, by default «Building an ROV: The motors (Part 2)». A theme sets the form with `series_title` in its `config.yml`, e.g. `'{series}: {title} (Teil {part})'`.
+- Templates get `post.series.name`, `post.part` and `post.series.posts`, every published part ordered by number, rebuilt with every build, so older parts list newer ones too. Both bundled themes show «Building an ROV · Part 2» above the title and all parts at the end of each post (`includes/series.html.twig`).
+- `series_continues: true` says that more parts will follow. Only the newest part counts (`post.series.continues`): publish the last part without it, and the note disappears from every part.
+- The build stops with a clear message if `part` is missing, not a whole number from 1, used twice in a series, or given without `series`.
 
 ## Escaping
 

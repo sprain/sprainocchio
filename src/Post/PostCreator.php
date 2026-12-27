@@ -5,6 +5,7 @@ namespace Sprainocchio\Post;
 use Dom\HTMLDocument;
 use Sprainocchio\Image\ResponsiveImages;
 use Sprainocchio\Util\Urlizer;
+use Sprainocchio\Video\Videos;
 use Symfony\Component\Finder\SplFileInfo;
 use Symfony\Component\Yaml\Yaml;
 
@@ -50,6 +51,9 @@ class PostCreator
             ->setSummary($this->getSummary())
             ->setImage($this->getImage())
             ->setTags($this->getTags())
+            ->setSeriesName($seriesName = $this->getSeriesName())
+            ->setPart($this->getPart($seriesName))
+            ->setSeriesContinues($this->getSeriesContinues($seriesName))
             ->setContent($this->getHtml());
     }
 
@@ -143,18 +147,79 @@ class PostCreator
         return $summary;
     }
 
+    // The first image of the text, unless it is the preview of a video
     protected function getImage() : ?string
     {
         $image = $this->getMetaValue('image');
 
         if (null == $image) {
-            $images = $this->parseHtml()->getElementsByTagName('img');
-            if ($images->length > 0) {
-                $image = $images->item(0)->getAttribute('src');
+            foreach ($this->parseHtml()->getElementsByTagName('img') as $img) {
+                if (null === $img->closest('figure.video')) {
+                    return $img->getAttribute('src');
+                }
             }
         }
 
         return $image;
+    }
+
+    // A post can be one part of a series: series names it, part gives its number
+    protected function getSeriesName() : ?string
+    {
+        $series = $this->getMetaValue('series');
+        if (null !== $series && !is_string($series) && !is_int($series)) {
+            throw new \RuntimeException(sprintf(
+                'Post %s has a "series" that is not a name; write it as "series: Name of the series"',
+                $this->file->getRelativePathname()
+            ));
+        }
+
+        return $this->getStringMetaValue('series');
+    }
+
+    protected function getPart(?string $seriesName) : ?int
+    {
+        $part = $this->getMetaValue('part');
+
+        if (null === $seriesName) {
+            if (null !== $part) {
+                throw new \RuntimeException(sprintf(
+                    'Post %s has a "part" but no "series"; add "series: Name of the series" to its header',
+                    $this->file->getRelativePathname()
+                ));
+            }
+
+            return null;
+        }
+
+        if (!is_int($part) || $part < 1) {
+            throw new \RuntimeException(sprintf(
+                'Post %s belongs to the series "%s" and needs its number as "part: 1", "part: 2" …',
+                $this->file->getRelativePathname(),
+                $seriesName
+            ));
+        }
+
+        return $part;
+    }
+
+    // Set in the newest part while more parts are to follow
+    protected function getSeriesContinues(?string $seriesName) : bool
+    {
+        $continues = $this->getMetaValue('series_continues');
+
+        if (null === $continues) {
+            return false;
+        }
+
+        if (!is_bool($continues) || null === $seriesName) {
+            throw new \RuntimeException(sprintf(
+                'Post %s: write "series_continues: true" only in a part of a series, and only as true or false',
+                $this->file->getRelativePathname()
+            ));
+        }
+
+        return $continues;
     }
 
     // Quotes without a slug: the source and the first words of the quote, e.g. grace-hopper-the-most-dangerous-phrase
@@ -247,7 +312,18 @@ class PostCreator
     {
         $contentParts = $this->splitContent();
 
-        return $this->addLazyLoading($this->addImageSizes($this->addFigures($this->mdParser->text(end($contentParts)))));
+        return $this->addLazyLoading($this->addImageSizes($this->addFigures($this->addVideos($this->mdParser->text(end($contentParts))))));
+    }
+
+    // A link to a video file or to YouTube, alone in its paragraph, becomes an embedded video (see Video\Videos)
+    protected function addVideos(string $html) : string
+    {
+        return Videos::embed($html, function (string $url) : ?array {
+            $file = null === $this->staticPath ? null : $this->findStaticFile($url);
+            $size = null === $file ? false : @getimagesize($file);
+
+            return false === $size || $size[0] < 1 || $size[1] < 1 ? null : [$size[0], $size[1]];
+        });
     }
 
     // Every image after the first loads only when the reader scrolls near it. The first one stays eager, since it is

@@ -1,1 +1,2 @@
-{{ post.content|raw }}
+{% if post.series %}<p class="series-label">{{ post.series.name }} · Part {{ post.part }}</p>
+{% endif %}{{ post.content|raw }}

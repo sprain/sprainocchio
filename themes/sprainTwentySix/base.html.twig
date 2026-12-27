@@ -22,6 +22,8 @@
 		<script src="{{ asset('scripts/bluesky.js') }}" defer></script>
 		{# Photos open large when clicked #}
 		<script src="{{ asset('scripts/lightbox.js') }}" defer></script>
+		{# Loads YouTube videos only after a click; only on pages that have one #}
+		{% if 'data-youtube=' in (post.content ?? page.content ?? '') %}<script src="{{ asset('scripts/video.js') }}" defer></script>{% endif %}
 	</head>
 	{% set photo = theme.photo_url matches '~^(https?:)?//~' ? theme.photo_url : baseUrl ~ theme.photo_url %}
 	<body>
