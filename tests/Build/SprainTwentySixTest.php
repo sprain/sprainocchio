@@ -187,6 +187,21 @@ class SprainTwentySixTest extends BuildTestCase
         $this->assertStringNotContainsString('More parts to follow.', $this->read('201601/rov-1.html'));
     }
 
+    public function testFrontPageLoadsVideoScriptForNewestPost() : void
+    {
+        [$exitCode, $output] = $this->build();
+        $this->assertSame(0, $exitCode, $output);
+        $this->assertStringNotContainsString('scripts/video.js', $this->read('index.html'));
+
+        $this->writePost('rov.md', "date: 2020-01-10\nslug: rov\n+++\n# Dive\n\n[Dive](https://youtu.be/dQw4w9WgXcQ)");
+        [$exitCode, $output] = $this->build();
+        $this->assertSame(0, $exitCode, $output);
+
+        $index = $this->read('index.html');
+        $this->assertStringContainsString('data-youtube="dQw4w9WgXcQ"', $index);
+        $this->assertStringContainsString('scripts/video.js', $index);
+    }
+
     public function testStopsOnPartUsedTwice() : void
     {
         $this->writePost('rov-1.md', "date: 2016-01-10\nseries: ROV\npart: 1\n+++\n# Frame");
