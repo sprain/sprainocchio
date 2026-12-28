@@ -3,6 +3,11 @@
 {# Address of this page: canonical link, and the skip link in base.html.twig #}
 {% set page_url = baseUrl ~ (page > 1 ? page ~ '.html' : '') %}
 
+{# The newest article stays on top; quotes and links don't push it away and appear in the list below.
+   Set here, outside the blocks, so base.html.twig sees its content and loads scripts/video.js if needed #}
+{% set featured = page > 1 ? null : ((posts|filter(p => p.type == 'article')|first) ?: posts|first) %}
+{% set page_content = featured ? featured.content : '' %}
+
 {% block headertags %}
     {% include 'includes/metaTags.html.twig' with {
         meta_title: theme.site_title,
@@ -25,8 +30,6 @@
             {% endfor %}
         </div>
     {% else %}
-        {# The newest article stays on top; quotes and links don't push it away and appear in the list below #}
-        {% set featured = (posts|filter(p => p.type == 'article')|first) ?: posts|first %}
         {% if featured %}
             {% include 'includes/postContent.html.twig' with {"post": featured, "link": true} %}
         {% endif %}

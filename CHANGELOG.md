@@ -4,6 +4,14 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.23.1 – 2026-12-28
+
+### Fixed
+- sprainTwentySix loads `scripts/video.js` on the front page too when the newest post shown there in full has a YouTube video, so a click plays it in place instead of leaving for YouTube ([#94](https://github.com/sprain/sprainocchio/issues/94)). `index.html.twig` now picks the featured post outside its blocks and passes its content to `base.html.twig` as `page_content`.
+
+### Upgrading
+- Own themes that show a post in full on the front page: check `page_content` (or the featured post's content) in the condition that loads the video script.
+
 ## 0.23.0 – 2026-12-27
 
 ### Added
