@@ -32,6 +32,7 @@
     {% else %}
         {% if featured %}
             {% include 'includes/postContent.html.twig' with {"post": featured, "link": true} %}
+    {% include 'includes/series.html.twig' with {"post": featured, "link": true} %}
         {% endif %}
 
         {% set others = posts|filter(p => p.filename != featured.filename) %}

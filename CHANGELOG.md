@@ -4,6 +4,11 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.24.2 – 2026-12-29
+
+### Changed
+- sprainNineteen and sprainTwentySix list the parts of a series below the post shown in full on the front page too, not only on the post's own page.
+
 ## 0.24.1 – 2026-12-29
 
 ### Fixed

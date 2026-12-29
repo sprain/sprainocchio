@@ -2,6 +2,7 @@
 
 {% block content %}
     {% include 'includes/postContent.html.twig' with {"post": posts[0]} %}
+    {% include 'includes/series.html.twig' with {"post": posts[0], "link": true} %}
 
     {% set posts = posts|slice(1) %}
     {% if posts|length > 0 %}

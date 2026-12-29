@@ -346,4 +346,16 @@ class BuildTest extends BuildTestCase
         preg_match_all('#<id>https://example.com/blog/202001/(.+)\.html</id>#', file_get_contents($this->project . '/public/feed.xml'), $matches);
         $this->assertSame(['teil-3', 'teil-2', 'teil-1', 'alpha', 'beta'], $matches[1]);
     }
+
+    public function testFrontPageListsPartsOfFeaturedSeries() : void
+    {
+        $this->writePost('teil-1.md', "series: Boot\npart: 1\ndate: 2020-01-05\n+++\n# Teil 1\n\nText.");
+        $this->writePost('teil-2.md', "series: Boot\npart: 2\ndate: 2020-01-06\n+++\n# Teil 2\n\nText.");
+        $this->build();
+
+        $home = file_get_contents($this->project . '/public/index.html');
+        $this->assertSame(1, substr_count($home, 'class="series"'));
+        $this->assertStringContainsString('202001/teil-2.html" aria-current="true">Teil 2</a>', $home);
+        $this->assertStringContainsString('202001/teil-2.html" aria-current="page">Teil 2</a>', file_get_contents($this->project . '/public/202001/teil-2.html'));
+    }
 }
