@@ -41,7 +41,7 @@ $container['blogConfig'] = function($c) use ($projectRoot) {
     if (!file_exists($blogConfigFile)) {
         $blogConfigFile = $projectRoot . '/config.dist.yml';
     }
-    $blogConfig = Yaml::parse(file_get_contents($blogConfigFile));
+    $blogConfig = Yaml::parseFile($blogConfigFile);
 
     $blogConfig['themePath'] = $projectRoot . '/themes/' . $blogConfig['theme'];
     $blogConfig['publicPath'] = $projectRoot . '/public/';
@@ -64,7 +64,7 @@ $container['blogConfig'] = function($c) use ($projectRoot) {
 $container['themeConfig'] = function($c) {
     $themeConfigFile = $c['blogConfig']['themePath'] . DIRECTORY_SEPARATOR . 'config.yml';
     if (file_exists($themeConfigFile)) {
-        return Yaml::parse(file_get_contents($themeConfigFile));
+        return Yaml::parseFile($themeConfigFile);
     }
 
     return [];

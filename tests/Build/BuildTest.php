@@ -321,4 +321,14 @@ class BuildTest extends BuildTestCase
 
         return $links[1];
     }
+
+    public function testBrokenHeaderStopsWithOneLineNamingTheFile() : void
+    {
+        $this->writePost('ticketing.md', "date: 2026-12-26\ntitle: Ticketing: what changed\n+++\nText.");
+
+        [$exitCode, $output] = $this->build();
+
+        $this->assertSame(1, $exitCode);
+        $this->assertSame('sprainocchio: Post ticketing.md: its header is not valid YAML (A colon cannot be used in an unquoted mapping value at line 2 of the header). Put values containing a colon in quotes, e.g. title: "Ticketing: what changed"', $output);
+    }
 }

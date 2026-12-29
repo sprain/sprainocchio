@@ -4,6 +4,15 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.24.0 – 2026-12-29
+
+### Changed
+- A mistake in a post's header, `config.yml` or a theme's `config.yml` stops the build with one line instead of a stack trace ([#90](https://github.com/sprain/sprainocchio/issues/90)). For a post it names the file and the line in the header, and for a colon in an unquoted value it shows the quoted version, e.g. `Post ticketing.md: its header is not valid YAML (A colon cannot be used in an unquoted mapping value at line 2 of the header). Put values containing a colon in quotes, e.g. title: "Ticketing: what changed"`. The exit code stays 1.
+- A `date` or `updated` that doesn't exist, such as `2026-02-30`, stops the build. Before, YAML quietly turned it into another day (2026-03-02), which then appeared in the post's URL.
+
+### Upgrading
+- A post with an impossible date no longer builds; correct the date. If the post is already published under the shifted date, keep its URL with a `slug` or a redirect.
+
 ## 0.23.1 – 2026-12-28
 
 ### Fixed
