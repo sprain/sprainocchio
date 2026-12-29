@@ -331,4 +331,19 @@ class BuildTest extends BuildTestCase
         $this->assertSame(1, $exitCode);
         $this->assertSame('sprainocchio: Post ticketing.md: its header is not valid YAML (A colon cannot be used in an unquoted mapping value at line 2 of the header). Put values containing a colon in quotes, e.g. title: "Ticketing: what changed"', $output);
     }
+
+    public function testSortsPostsOfTheSameDay() : void
+    {
+        foreach ([2, 1, 3] as $part) {
+            $this->writePost("teil-$part.md", "series: Boot\npart: $part\ndate: 2020-01-05\n+++\n# Teil $part\n\nText.");
+        }
+        $this->writePost('b.md', "date: 2020-01-05\n+++\n# Beta\n\nText.");
+        $this->writePost('a.md', "date: 2020-01-05\n+++\n# Alpha\n\nText.");
+
+        [$exitCode, $output] = $this->build();
+        $this->assertSame(0, $exitCode, $output);
+
+        preg_match_all('#<id>https://example.com/blog/202001/(.+)\.html</id>#', file_get_contents($this->project . '/public/feed.xml'), $matches);
+        $this->assertSame(['teil-3', 'teil-2', 'teil-1', 'alpha', 'beta'], $matches[1]);
+    }
 }

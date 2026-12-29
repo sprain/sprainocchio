@@ -137,7 +137,10 @@ class BlogBuilder
             $posts[] = $post;
         }
 
-        usort($posts, fn(Post $a, Post $b) => $b->getDate() <=> $a->getDate());
+        // Newest first. On the same day, a later part of a series is the newer post; the filename settles the rest,
+        // so the order never depends on how the file system lists the posts.
+        usort($posts, fn(Post $a, Post $b) => [$b->getDate(), $b->getPart() ?? 0, $a->getFilename()]
+            <=> [$a->getDate(), $a->getPart() ?? 0, $b->getFilename()]);
 
         Series::assign($posts, $this->seriesTitle);
 

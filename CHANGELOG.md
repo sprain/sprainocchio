@@ -4,6 +4,11 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.24.1 – 2026-12-29
+
+### Fixed
+- Posts with the same date have a fixed order: a later part of a series comes before an earlier one, everything else is sorted by filename. Before, the order depended on the file system, so the front page could feature part 1 although part 2 came out the same day.
+
 ## 0.24.0 – 2026-12-29
 
 ### Changed
