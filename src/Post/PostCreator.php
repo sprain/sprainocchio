@@ -7,6 +7,7 @@ use Sprainocchio\Image\ResponsiveImages;
 use Sprainocchio\Util\Urlizer;
 use Sprainocchio\Video\Videos;
 use Symfony\Component\Finder\SplFileInfo;
+use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
 
 class PostCreator
@@ -263,7 +264,28 @@ class PostCreator
             ));
         }
 
+        // YAML turns an impossible date such as 2026-02-30 into another day (2026-03-02), which would end up in the URL
+        $this->assertRealDate('date');
+
         return (new \DateTime())->setTimestamp($unixTimestamp);
+    }
+
+    protected function assertRealDate(string $field) : void
+    {
+        if (!preg_match('~^' . preg_quote($field, '~') . ':\s*(\d{4}-\d{1,2}-\d{1,2})\s*(?:#.*)?$~m', (string) $this->getRawMetaContent(), $matches)) {
+            return;
+        }
+
+        [$year, $month, $day] = array_map('intval', explode('-', $matches[1]));
+        if (!checkdate($month, $day, $year)) {
+            throw new \RuntimeException(sprintf(
+                'Post %s has the %s "%s", which does not exist; write it as "%s: YYYY-MM-DD"',
+                $this->file->getRelativePathname(),
+                $field,
+                $matches[1],
+                $field
+            ));
+        }
     }
 
     // Optional; only the publishing date goes into the URL, so a later change keeps the address
@@ -281,6 +303,8 @@ class PostCreator
                 $this->file->getRelativePathname()
             ));
         }
+
+        $this->assertRealDate('updated');
 
         $updated = (new \DateTime())->setTimestamp($unixTimestamp);
         if (null !== $date && $updated < $date) {
@@ -437,7 +461,32 @@ class PostCreator
             return [];
         }
 
-        return Yaml::parse($metaContent) ?? [];
+        try {
+            return Yaml::parse($metaContent) ?? [];
+        } catch (ParseException $e) {
+            // Usually a colon in an unquoted value, e.g. "title: Ticketing: what changed"
+            $hint = str_contains($e->getMessage(), 'colon')
+                ? sprintf(' Put values containing a colon in quotes, e.g. %s', $this->quoteValue((string) $e->getSnippet()))
+                : '';
+
+            throw new \RuntimeException(sprintf(
+                'Post %s: its header is not valid YAML (%s at line %d of the header).%s',
+                $this->file->getRelativePathname(),
+                rtrim(preg_replace('~ at line \d+.*$~s', '', $e->getMessage()), '.'),
+                $e->getParsedLine(),
+                $hint
+            ), 0, $e);
+        }
+    }
+
+    // title: Ticketing: what changed -> title: "Ticketing: what changed"
+    protected function quoteValue(string $line) : string
+    {
+        if (!preg_match('~^(\s*[^:\s][^:]*):\s*(.+)$~', $line, $matches)) {
+            return 'title: "Ticketing: what changed"';
+        }
+
+        return sprintf('%s: "%s"', $matches[1], str_replace('"', '\\"', trim($matches[2])));
     }
 
     protected function getRawMetaContent() : ?string

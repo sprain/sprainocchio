@@ -37,7 +37,7 @@ class DataCopier
     {
         $configFile = $this->themePath . DIRECTORY_SEPARATOR . 'build.yml';
         if (file_exists($configFile)) {
-            return Yaml::parse(file_get_contents($configFile));
+            return Yaml::parseFile($configFile);
         }
 
         return [];

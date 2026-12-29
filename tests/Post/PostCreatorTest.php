@@ -130,6 +130,38 @@ class PostCreatorTest extends TestCase
         $this->createPost("date: 2026-11-01\nupdated: gestern\n+++\n# Title");
     }
 
+    public function testNamesFileAndQuotingHintForColonInTitle() : void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Post post.md: its header is not valid YAML (A colon cannot be used in an unquoted mapping value at line 2 of the header). Put values containing a colon in quotes, e.g. title: "Ticketing: what changed"');
+
+        $this->createPost("date: 2026-12-26\ntitle: Ticketing: what changed\n+++\nText.");
+    }
+
+    public function testNamesFileForInvalidYaml() : void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Post post.md: its header is not valid YAML (The date "2026-12-32" could not be parsed as it is an invalid date at line 1 of the header).');
+
+        $this->createPost("date: 2026-12-32\n+++\nText.");
+    }
+
+    public function testRejectsDateThatDoesNotExist() : void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Post post.md has the date "2026-02-30", which does not exist; write it as "date: YYYY-MM-DD"');
+
+        $this->createPost("date: 2026-02-30\n+++\nText.");
+    }
+
+    public function testRejectsUpdatedThatDoesNotExist() : void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Post post.md has the updated "2026-04-31", which does not exist');
+
+        $this->createPost("date: 2026-02-01\nupdated: 2026-04-31\n+++\nText.");
+    }
+
     public function testRequiresDate() : void
     {
         $this->expectException(\RuntimeException::class);
