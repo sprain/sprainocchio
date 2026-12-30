@@ -491,19 +491,42 @@ a {
 }
 #content table {
 	width: 100%;
-	margin: 1.5rem 0;
+	margin: 1.75rem 0;
 	border-collapse: collapse;
 	font-size: 0.95rem;
+	line-height: 1.45;
 }
 #content th,
 #content td {
-	padding: 0.5rem 0.75rem 0.5rem 0;
+	padding: 0.65rem 1.25rem 0.65rem 0;
 	border-bottom: 1px solid var(--line);
 	text-align: left;
-	vertical-align: top;
+	vertical-align: baseline;
+}
+#content th:last-child,
+#content td:last-child {
+	padding-right: 0;
 }
 #content th {
-	font-weight: 650;
+	padding-top: 0;
+	border-bottom-color: var(--text-muted);
+	font-family: var(--font-mono);
+	font-size: 0.8rem;
+	font-weight: 500;
+	color: var(--text-muted);
+}
+/* Columns aligned right in Markdown (---:) hold amounts: digits line up, "CHF 8.50" stays on one line */
+#content :is(th, td)[style*="right"] {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+/* A last row that starts in bold is the total */
+#content tr:last-child:has(> td:first-child > strong:only-child) td {
+	padding-top: 0.8rem;
+	border-bottom: 0;
+}
+#content tr:has(+ tr:last-child > td:first-child > strong:only-child) td {
+	border-bottom-color: var(--text-muted);
 }
 article {
 	margin-bottom: 4rem;
