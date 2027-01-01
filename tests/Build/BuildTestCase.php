@@ -46,9 +46,10 @@ abstract class BuildTestCase extends TestCase
         $this->removeDirectory($this->project);
     }
 
-    protected function build() : array
+    protected function build(string ...$arguments) : array
     {
-        $command = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(dirname(__DIR__, 2) . '/bin/sprainocchio') . ' 2>&1';
+        $command = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(dirname(__DIR__, 2) . '/bin/sprainocchio')
+            . implode('', array_map(fn(string $argument) => ' ' . escapeshellarg($argument), $arguments)) . ' 2>&1';
         exec('cd ' . escapeshellarg($this->project) . ' && ' . $command, $output, $exitCode);
 
         return [$exitCode, implode("\n", $output)];

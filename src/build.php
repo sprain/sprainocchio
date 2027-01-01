@@ -1,6 +1,9 @@
 <?php
 
 // Expects $projectRoot to be set by the caller (see builder.php and bin/sprainocchio)
+// --drafts also builds drafts and posts dated after today, for a local preview
+$includeDrafts = in_array('--drafts', $argv ?? [], true);
+
 require __DIR__ . '/bootstrap.php';
 
 // A mistake in a post or the config stops the build with one readable line instead of a stack trace;

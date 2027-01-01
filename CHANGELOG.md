@@ -4,6 +4,14 @@ All notable changes to sprainocchio. Versions follow [semantic versioning](https
 
 Every pull request that changes the engine (`src/`, `bin/`, `themes/`, `builder.php`, `composer.json`) adds a new version at the top of this file. When it is merged, GitHub Actions tags it and publishes a release with these notes.
 
+## 0.25.0 – 2027-01-01
+
+### Added
+- Drafts and scheduled posts ([#98](https://github.com/sprain/sprainocchio/issues/98)). A post with `draft: true`, or dated after the day of the build, is left out of the build: its page, the lists, the feeds, the sitemap and the parts of its series. The build names it on stderr, e.g. `Skipping ticketing.md: dated 2027-01-05`. `vendor/bin/sprainocchio --drafts` builds them too, for a local preview.
+
+### Upgrading
+- A post dated in the future no longer appears until a build runs on or after its date. Blogs that want scheduled posts to appear on their day need a daily build.
+
 ## 0.24.3 – 2026-12-30
 
 ### Changed

@@ -27,7 +27,9 @@ class BlogBuilder
         /** @var FeedSaver[] further feeds, e.g. with only some authors */
         protected array $moreFeedSavers = [],
         // How a part of a series is titled where its title stands alone (series_title in the theme's config.yml)
-        protected string $seriesTitle = Series::DEFAULT_TITLE
+        protected string $seriesTitle = Series::DEFAULT_TITLE,
+        // With --drafts, drafts and posts dated after today are built too, e.g. for a local preview
+        protected bool $includeDrafts = false
     ) {
     }
 
@@ -134,6 +136,11 @@ class BlogBuilder
             }
             $sourceFiles[$filename] = $file->getRelativePathname();
 
+            if (!$this->includeDrafts && null !== $reason = $this->getReasonToSkip($post)) {
+                fwrite(STDERR, sprintf('Skipping %s: %s' . PHP_EOL, $file->getRelativePathname(), $reason));
+                continue;
+            }
+
             $posts[] = $post;
         }
 
@@ -142,8 +149,24 @@ class BlogBuilder
         usort($posts, fn(Post $a, Post $b) => [$b->getDate(), $b->getPart() ?? 0, $a->getFilename()]
             <=> [$a->getDate(), $a->getPart() ?? 0, $b->getFilename()]);
 
+        // Only built posts count, so a series doesn't link a part that isn't out yet
         Series::assign($posts, $this->seriesTitle);
 
         return $posts;
+    }
+
+    // A post dated after today appears with the first build on or after its date
+    protected function getReasonToSkip(Post $post) : ?string
+    {
+        if ($post->isDraft()) {
+            return 'draft';
+        }
+
+        $date = $post->getDate()?->format('Y-m-d');
+        if (null !== $date && $date > (new \DateTime())->format('Y-m-d')) {
+            return 'dated ' . $date;
+        }
+
+        return null;
     }
 }

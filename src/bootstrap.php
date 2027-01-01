@@ -10,6 +10,9 @@ require $autoloadFile;
 // The folder holding config.yml, posts/, themes/, static/ and public/; set by the caller
 $projectRoot ??= dirname(__DIR__);
 
+// Build drafts and posts dated after today too (bin/sprainocchio --drafts); set by the caller
+$includeDrafts ??= false;
+
 use Pimple\Container;
 use Sprainocchio\Archive\Archive;
 use Sprainocchio\Archive\ArchiveSaver;
@@ -282,7 +285,7 @@ $container['shareImageRenderer'] = function($c) {
     );
 };
 
-$container['blogBuilder'] = function($c) {
+$container['blogBuilder'] = function($c) use ($includeDrafts) {
     return new BlogBuilder(
         $c['postFinder'],
         $c['postCreator'],
@@ -294,6 +297,7 @@ $container['blogBuilder'] = function($c) {
         $c['feedSaver'],
         $c['shareImageRenderer'],
         $c['moreFeedSavers'],
-        $c['themeConfig']['series_title'] ?? Series::DEFAULT_TITLE
+        $c['themeConfig']['series_title'] ?? Series::DEFAULT_TITLE,
+        $includeDrafts
     );
 };
