@@ -358,4 +358,60 @@ class BuildTest extends BuildTestCase
         $this->assertStringContainsString('202001/teil-2.html" aria-current="true">Teil 2</a>', $home);
         $this->assertStringContainsString('202001/teil-2.html" aria-current="page">Teil 2</a>', file_get_contents($this->project . '/public/202001/teil-2.html'));
     }
+
+    public function testLeavesOutDraftsAndFuturePosts() : void
+    {
+        $today = date('Y-m-d');
+        $this->writePost('heute.md', "date: $today\n+++\n# Heute\n\nText.");
+        $this->writePost('entwurf.md', "draft: true\ndate: 2019-07-01\n+++\n# Entwurf\n\nText.");
+        $this->writePost('spaeter.md', "date: 2099-01-05\n+++\n# Später\n\nText.");
+
+        [$exitCode, $output] = $this->build();
+        $this->assertSame(0, $exitCode, $output);
+        $this->assertStringContainsString('Skipping entwurf.md: draft', $output);
+        $this->assertStringContainsString('Skipping spaeter.md: dated 2099-01-05', $output);
+
+        $this->assertFileExists($this->project . '/public/' . date('Ym') . '/heute.html');
+        $this->assertFileDoesNotExist($this->project . '/public/201907/entwurf.html');
+        $this->assertFileDoesNotExist($this->project . '/public/209901/spaeter.html');
+        $feed = file_get_contents($this->project . '/public/feed.xml');
+        $this->assertStringNotContainsString('entwurf', $feed);
+        $this->assertStringNotContainsString('spaeter', $feed);
+        $this->assertStringNotContainsString('spaeter', file_get_contents($this->project . '/public/index.html'));
+    }
+
+    public function testBuildsDraftsAndFuturePostsWithDraftsFlag() : void
+    {
+        $this->writePost('entwurf.md', "draft: true\ndate: 2019-07-01\n+++\n# Entwurf\n\nText.");
+        $this->writePost('spaeter.md', "date: 2099-01-05\n+++\n# Später\n\nText.");
+
+        [$exitCode, $output] = $this->build('--drafts');
+        $this->assertSame(0, $exitCode, $output);
+        $this->assertStringNotContainsString('Skipping', $output);
+        $this->assertFileExists($this->project . '/public/201907/entwurf.html');
+        $this->assertFileExists($this->project . '/public/209901/spaeter.html');
+    }
+
+    public function testSeriesLeavesOutPartsNotYetOut() : void
+    {
+        $this->writePost('teil-1.md', "series: Boot\npart: 1\nseries_continues: true\ndate: 2020-01-05\n+++\n# Teil 1\n\nText.");
+        $this->writePost('teil-2.md', "series: Boot\npart: 2\ndate: 2099-01-06\n+++\n# Teil 2\n\nText.");
+
+        [$exitCode, $output] = $this->build();
+        $this->assertSame(0, $exitCode, $output);
+
+        $part1 = file_get_contents($this->project . '/public/202001/teil-1.html');
+        $this->assertStringNotContainsString('teil-2', $part1);
+        $this->assertStringContainsString('More parts to follow', $part1);
+    }
+
+    public function testFailsOnDraftThatIsNotTrueOrFalse() : void
+    {
+        $this->writePost('entwurf.md', "draft: ja\ndate: 2019-07-01\n+++\n# Entwurf\n\nText.");
+
+        [$exitCode, $output] = $this->build();
+
+        $this->assertSame(1, $exitCode);
+        $this->assertSame('sprainocchio: Post entwurf.md: write "draft: true" or "draft: false"', $output);
+    }
 }

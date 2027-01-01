@@ -193,6 +193,12 @@ series_continues: true   # optional: more parts will follow
 - `series_continues: true` says that more parts will follow. Only the newest part counts (`post.series.continues`): publish the last part without it, and the note disappears from every part.
 - The build stops with a clear message if `part` is missing, not a whole number from 1, used twice in a series, or given without `series`.
 
+## Drafts and scheduled posts
+
+A post with `draft: true` in its header stays in `posts/` without being published. A post dated after today is left out too, until the first build on or after its date. Both are missing everywhere: their pages, the lists, the feeds, the sitemap and the parts of a series, so a series never links a part that isn't out yet. The build names each post it leaves out on stderr, e.g. `Skipping ticketing.md: dated 2027-01-05`.
+
+For a post to appear on its day, the blog needs a build on that day, such as a daily scheduled run; sprainocchio only decides what to build. To preview everything locally, build with `vendor/bin/sprainocchio --drafts`.
+
 ## Escaping
 
 Templates are autoescaped, but only where HTML needs it: `<`, `"` and an `&` that could start a character reference become entities, everything else (`'`, `>`, `«»`, umlauts) stays as written. Link previews then show `It's Love > Money` instead of `It&#039;s Love &gt; Money`. Quote attributes with double quotes (`content="{{ post.title }}"`), and don't add `|e`: autoescaping already covers it.

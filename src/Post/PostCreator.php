@@ -55,6 +55,7 @@ class PostCreator
             ->setSeriesName($seriesName = $this->getSeriesName())
             ->setPart($this->getPart($seriesName))
             ->setSeriesContinues($this->getSeriesContinues($seriesName))
+            ->setDraft($this->getDraft())
             ->setContent($this->getHtml());
     }
 
@@ -221,6 +222,25 @@ class PostCreator
         }
 
         return $continues;
+    }
+
+    // A post that is not ready yet stays in the folder without being published
+    protected function getDraft() : bool
+    {
+        $draft = $this->getMetaValue('draft');
+
+        if (null === $draft) {
+            return false;
+        }
+
+        if (!is_bool($draft)) {
+            throw new \RuntimeException(sprintf(
+                'Post %s: write "draft: true" or "draft: false"',
+                $this->file->getRelativePathname()
+            ));
+        }
+
+        return $draft;
     }
 
     // Quotes without a slug: the source and the first words of the quote, e.g. grace-hopper-the-most-dangerous-phrase

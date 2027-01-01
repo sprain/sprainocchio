@@ -189,13 +189,13 @@ class SprainTwentySixTest extends BuildTestCase
 
     public function testFrontPageListsPartsOfFeaturedSeries() : void
     {
-        $this->writePost('rov-1.md', "date: 2030-01-10\nseries: ROV\npart: 1\nslug: rov-1\n+++\n# Frame\n\nText.");
-        $this->writePost('rov-2.md', "date: 2030-01-20\nseries: ROV\npart: 2\nslug: rov-2\n+++\n# Motors\n\nText.");
+        $this->writePost('rov-1.md', "date: 2025-01-10\nseries: ROV\npart: 1\nslug: rov-1\n+++\n# Frame\n\nText.");
+        $this->writePost('rov-2.md', "date: 2025-01-20\nseries: ROV\npart: 2\nslug: rov-2\n+++\n# Motors\n\nText.");
         $this->build();
 
         $home = $this->read('index.html');
-        $this->assertStringContainsString('203001/rov-2.html" aria-current="true">Motors</a>', $home);
-        $this->assertStringContainsString('203001/rov-1.html">Frame</a></li>', $home);
+        $this->assertStringContainsString('202501/rov-2.html" aria-current="true">Motors</a>', $home);
+        $this->assertStringContainsString('202501/rov-1.html">Frame</a></li>', $home);
     }
 
     public function testFrontPageLoadsVideoScriptForNewestPost() : void

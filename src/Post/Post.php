@@ -58,6 +58,9 @@ class Post
 
     protected bool $seriesContinues = false;
 
+    // draft: true in the header; left out of the build unless it is run with --drafts
+    protected bool $draft = false;
+
     // All published parts, set by the builder once every post is read
     protected ?Series $series = null;
 
@@ -290,6 +293,18 @@ class Post
     public function setSeriesContinues(bool $seriesContinues) : self
     {
         $this->seriesContinues = $seriesContinues;
+
+        return $this;
+    }
+
+    public function isDraft() : bool
+    {
+        return $this->draft;
+    }
+
+    public function setDraft(bool $draft) : self
+    {
+        $this->draft = $draft;
 
         return $this;
     }
